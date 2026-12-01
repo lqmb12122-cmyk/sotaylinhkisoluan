@@ -92,6 +92,18 @@ textarea.my{width:100%;min-height:90px;border:1px solid var(--line);border-radiu
 .btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .fm{display:grid;gap:10px;margin-top:10px}
 .fm label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.scroll{overflow-x:auto;max-width:100%}
+.steps{padding-left:22px;margin:0}.steps li{margin:0 0 12px;max-width:68ch}
+.syms{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sym{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:2px}
+.symg{background:var(--pcb);border-radius:8px;padding:6px;margin-bottom:6px}.sym b{font-size:14px}.sym small{color:var(--mut);font-size:12.5px}
+.mini{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 10px;min-height:36px;min-width:36px;cursor:pointer;font-size:13px;font-weight:600}
+.recent{display:flex;gap:6px;align-items:center;overflow-x:auto;margin:-4px 0 12px}.recent button{flex:none;border:1px dashed var(--line);background:none;color:var(--ink);border-radius:16px;padding:5px 12px;min-height:34px;cursor:pointer;font-size:13px}.recent span{flex:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;background:var(--card);color:var(--ink);padding:10px 18px;min-height:44px;cursor:pointer;font-weight:600}.seg button.on{background:var(--pcb);color:var(--silk)}
+.qopts{display:grid;gap:8px;margin:12px 0}.qo{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:12px 14px;min-height:48px;font-size:16px;cursor:pointer}
+.qo.ok{background:color-mix(in srgb,#2e9d3c 22%,var(--card));border-color:#2e9d3c}.qo.no{background:color-mix(in srgb,#c4473c 20%,var(--card));border-color:#c4473c}
+.card{width:100%;min-height:200px;border:0;border-radius:14px;background:var(--pcb);color:var(--silk);font-size:19px;line-height:1.4;padding:24px;cursor:pointer;display:grid;place-items:center;text-align:center}.card span{display:flex;flex-direction:column;gap:10px}.card small{color:#b9cfc2;font-size:14px}.card.flip{background:#14304f}
+.tabs a{padding:10px 14px}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.list{position:static;max-height:340px}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.dh,.cols{padding-inline:16px}.board{margin-inline:8px;padding:6px}.tabs a{padding:10px 12px;font-size:15px}}
 </style>
@@ -100,10 +112,10 @@ textarea.my{width:100%;min-height:90px;border:1px solid var(--line);border-radiu
 <header>
   <div class="top">
     <h1><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="7" width="18" height="18" rx="2" fill="#111"/><g fill="#d4a24c"><rect x="2" y="9" width="5" height="3"/><rect x="2" y="15" width="5" height="3"/><rect x="2" y="21" width="5" height="3"/><rect x="25" y="9" width="5" height="3"/><rect x="25" y="15" width="5" height="3"/><rect x="25" y="21" width="5" height="3"/></g><circle cx="11" cy="11" r="1.6" fill="#f2f5f0"/></svg>Sổ tay linh kiện</h1>
-    <span class="ver" style="font-size:12px;opacity:.7;flex:none">Phiên bản 7</span><div class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5a6b62" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <span class="ver" style="font-size:12px;opacity:.7;flex:none">Phiên bản 8</span><div class="srch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5a6b62" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       <input id="q" type="search" placeholder="Tìm: STM32, Arduino, 555, 7805, NPN, ESP32, triac, LCD…" aria-label="Tìm linh kiện" autocomplete="off"></div>
   </div>
-  <nav class="tabs"><a href="#tra-cuu" id="t1">Tra cứu linh kiện</a><a href="#cong-cu" id="t2">Công cụ tính</a><a href="#them" id="t3">+ Thêm linh kiện của tôi</a></nav>
+  <nav class="tabs" id="tabs"><a href="#tra-cuu" data-tab="tra-cuu">Tra cứu</a><a href="#loc" data-tab="loc">Tìm & so sánh</a><a href="#cong-cu" data-tab="cong-cu">Công cụ tính</a><a href="#do-kiem" data-tab="do-kiem">Đo kiểm</a><a href="#mach-mau" data-tab="mach-mau">Mạch mẫu</a><a href="#ky-hieu" data-tab="ky-hieu">Ký hiệu</a><a href="#kho" data-tab="kho">Kho của tôi</a><a href="#on-thi" data-tab="on-thi">Ôn thi</a><a href="#cai-dat" data-tab="cai-dat">Cài đặt</a></nav>
 </header>
 <div class="wrap" id="app"></div>
 <script>
@@ -484,13 +496,13 @@ function lookup(){
   const L=filtered();if(L.length&&!L.some(c=>c.id===sel))sel=L[0].id;
   const c=all().find(x=>x.id===sel);
   $('#app').innerHTML=`<div class="chips" role="tablist">${Object.entries(CAT).filter(([k])=>k!=='mine'||mine.length).map(([k,v])=>`<button data-cat="${k}" class="${k===cat?'on':''}">${v} <span style="opacity:.6">${k==='all'?all().length:k==='fav'?fav.size:k==='mine'?mine.length:all().filter(x=>x.cat===k).length}</span></button>`).join('')}</div>
-<div class="grid"><div class="list" id="list">${L.length?L.map(x=>`<button data-id="${esc(x.id)}" class="${x.id===sel?'on':''}"><span class="pk">${esc((x.pkg==='BOARD'&&x.cat==='com')?'MODULE':(x.pkg==='BOARD'||['nano','esp32','nodemcu','pico'].includes(x.id))?'BOARD':x.pkg==='QFP'?'QFP-'+x.pins.length:x.pkg==='DIP'?'DIP-'+x.pins.length:x.pkg.replace(/^TO/,'TO-').replace(/^SOT/,'SOT-').replace('CAPE','TỤ').replace('ROW','HÀNG'))}</span><span style="min-width:0"><b>${fav.has(x.id)?'★ ':''}${esc(x.n)}</b><small>${esc(x.d)}</small></span></button>`).join(''):`<div class="empty">Sổ tay chưa có “${esc($('#q').value)}”.${$('#q').value.trim()?`<br><a class="btn" style="display:inline-flex;align-items:center;margin-top:12px;text-decoration:none" href="${DSURL($('#q').value.trim())}" target="_blank" rel="noopener">Tìm trên alldatasheet.com ↗</a>`:''}<br><br>Hoặc tự thêm ở tab “+ Thêm linh kiện của tôi”.</div>`}${L.length&&$('#q').value.trim()?`<a class="dsfoot" href="${DSURL($('#q').value.trim())}" target="_blank" rel="noopener">Tìm “${esc($('#q').value.trim())}” trên alldatasheet.com ↗</a>`:''}</div>
+${hist.length?`<div class="recent"><span class="small">Xem gần đây:</span>${hist.map(id=>all().find(x=>x.id===id)).filter(Boolean).map(x=>`<button data-id="${esc(x.id)}">${esc(x.n.split(' (')[0])}</button>`).join('')}</div>`:''}<div class="grid"><div class="list" id="list">${L.length?L.map(x=>`<button data-id="${esc(x.id)}" class="${x.id===sel?'on':''}"><span class="pk">${esc((x.pkg==='BOARD'&&x.cat==='com')?'MODULE':(x.pkg==='BOARD'||['nano','esp32','nodemcu','pico'].includes(x.id))?'BOARD':x.pkg==='QFP'?'QFP-'+x.pins.length:x.pkg==='DIP'?'DIP-'+x.pins.length:x.pkg.replace(/^TO/,'TO-').replace(/^SOT/,'SOT-').replace('CAPE','TỤ').replace('ROW','HÀNG'))}</span><span style="min-width:0"><b>${fav.has(x.id)?'★ ':''}${esc(x.n)}</b><small>${esc(x.d)}</small></span></button>`).join(''):`<div class="empty">Sổ tay chưa có “${esc($('#q').value)}”.${$('#q').value.trim()?`<br><a class="btn" style="display:inline-flex;align-items:center;margin-top:12px;text-decoration:none" href="${DSURL($('#q').value.trim())}" target="_blank" rel="noopener">Tìm trên alldatasheet.com ↗</a>`:''}<br><br>Hoặc tự thêm ở tab “+ Thêm linh kiện của tôi”.</div>`}${L.length&&$('#q').value.trim()?`<a class="dsfoot" href="${DSURL($('#q').value.trim())}" target="_blank" rel="noopener">Tìm “${esc($('#q').value.trim())}” trên alldatasheet.com ↗</a>`:''}</div>
 <div id="det">${c&&L.length?detail(c):''}</div></div>`;
 }
 function detail(c){
-  const g=draw(c),pd=c.pd||[];
+  pushHist(c.id);const g=draw(c),pd=c.pd||[];
   return `<article class="det"><div class="dh"><div class="sp"><span class="small">${esc(CAT[c.cat]||'')}${c.mine?' · Của tôi':''}</span><h2>${esc(c.n)}</h2><p>${esc(c.d)}</p></div>
-${dsBtn(c)}<button class="star ${fav.has(c.id)?'on':''}" data-fav="${esc(c.id)}">${fav.has(c.id)?'★ Đã đánh dấu':'☆ Đánh dấu'}</button>${c.mine?`<button class="star" data-del="${esc(c.id)}">Xoá</button>`:''}</div>
+${dsBtn(c)}${measFor(c)?`<button class="star" data-meas-go="${measFor(c)}">Cách đo</button>`:''}<button class="star" data-cmp="${esc(c.id)}">${cmp.includes(c.id)?'✓ So sánh':'+ So sánh'}</button><button class="star ${fav.has(c.id)?'on':''}" data-fav="${esc(c.id)}">${fav.has(c.id)?'★ Đã đánh dấu':'☆ Đánh dấu'}</button>${c.mine?`<button class="star" data-del="${esc(c.id)}">Xoá</button>`:''}</div>
 <div class="board"><svg viewBox="${g.v}" role="img" aria-label="Sơ đồ chân ${esc(c.n)}">${g.g}</svg><p class="cap">${esc(g.cap)}</p></div>
 <div class="cols"><div><h3>Sơ đồ chân</h3><table><thead><tr><th>Chân</th><th>Tên</th>${pd.some(Boolean)?'<th>Chức năng</th>':''}</tr></thead><tbody>${c.pins.map((p,i)=>`<tr><td class="pn">${c.pkg==='BOARD'?(i<c.pl.length?'H1-'+(i+1):'H2-'+(i-c.pl.length+1)):i+1}</td><td><b>${esc(p)}</b></td>${pd.some(Boolean)?`<td>${esc(pd[i]||'')}</td>`:''}</tr>`).join('')}</tbody></table>
 ${c.alt?`<h3>Tương đương / liên quan</h3><p>${esc(c.alt)}</p>`:''}</div>
@@ -695,6 +707,330 @@ function renderBands(){
   $('#rout').innerHTML=`${esc(fmtv(v))} ${esc(tol||'')}<small>${b.map(c=>COL[c][0]).join(' – ')}${pp?' · Hệ số nhiệt '+pp:''}<br>Khoảng thực tế: ${esc(fmtv(v*(1-parseFloat((tol||'0').replace(/[±%]/g,'').replace(',','.'))/100)))} … ${esc(fmtv(v*(1+parseFloat((tol||'0').replace(/[±%]/g,'').replace(',','.'))/100)))}</small>`;
   store.set('lk-nb',nb);store.set('lk-bands',bands);
 }
+// ===================== VẼ SƠ ĐỒ NGUYÊN LÝ =====================
+const SK='#f2f5f0',SA='#d4a24c';
+const sl=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${SK}" stroke-width="2" stroke-linecap="round"/>`;
+const sp=(d,fill='none')=>`<path d="${d}" stroke="${SK}" stroke-width="2" fill="${fill}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const st=(x,y,t,a='middle',c=SA,s=13)=>`<text x="${x}" y="${y}" fill="${c}" font-family="JetBrains Mono,monospace" font-size="${s}" font-weight="600" text-anchor="${a}">${esc(t)}</text>`;
+const sd=(x,y)=>`<circle cx="${x}" cy="${y}" r="3.5" fill="${SK}"/>`;
+// linh kiện 2 chân vẽ theo trục x từ (0,0) đến (60,0)
+const SHAPE={
+ R:sl(0,0,12,0)+`<rect x="12" y="-7" width="36" height="14" stroke="${SK}" stroke-width="2" fill="none"/>`+sl(48,0,60,0),
+ RZ:sl(0,0,12,0)+sp('M12 0l3-8l6 16l6-16l6 16l6-16l6 16l3-8')+sl(48,0,60,0),
+ POT:sl(0,0,12,0)+`<rect x="12" y="-7" width="36" height="14" stroke="${SK}" stroke-width="2" fill="none"/>`+sl(48,0,60,0)+sp('M18 14L44 -14M44 -14l-8 1M44 -14l-1 8'),
+ C:sl(0,0,26,0)+sl(26,-13,26,13)+sl(34,-13,34,13)+sl(34,0,60,0),
+ CP:sl(0,0,26,0)+sl(26,-13,26,13)+sp('M38 -13Q32 0 38 13')+sl(35,0,60,0)+st(18,-9,'+','middle',SK,12),
+ CV:sl(0,0,26,0)+sl(26,-13,26,13)+sl(34,-13,34,13)+sl(34,0,60,0)+sp('M16 14L46 -14M46 -14l-8 1M46 -14l-1 8'),
+ L:sl(0,0,10,0)+sp('M10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0')+sl(50,0,60,0),
+ LC:sl(0,0,10,0)+sp('M10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0a5 5 0 0 1 10 0')+sl(50,0,60,0)+sl(10,-9,50,-9)+sl(10,-13,50,-13),
+ D:sl(0,0,20,0)+sp('M20 -10L20 10L38 0Z',SK)+sl(38,-10,38,10)+sl(38,0,60,0),
+ Z:sl(0,0,20,0)+sp('M20 -10L20 10L38 0Z',SK)+sp('M33 -12L38 -10L38 10L43 12')+sl(38,0,60,0),
+ SCH:sl(0,0,20,0)+sp('M20 -10L20 10L38 0Z',SK)+sp('M42 -7L42 -10L38 -10L38 10L34 10L34 7')+sl(38,0,60,0),
+ LED:sl(0,0,20,0)+sp('M20 -10L20 10L38 0Z',SK)+sl(38,-10,38,10)+sl(38,0,60,0)+sp('M30 -14l8 -10M38 -24l-5 1M38 -24l-1 5M38 -12l8 -10M46 -22l-5 1M46 -22l-1 5'),
+ PD:sl(0,0,20,0)+sp('M20 -10L20 10L38 0Z',SK)+sl(38,-10,38,10)+sl(38,0,60,0)+sp('M40 -24l-8 10M32 -14l1 -5M32 -14l5 -1M48 -22l-8 10M40 -12l1 -5M40 -12l5 -1'),
+ SW:sl(0,0,15,0)+`<circle cx="17" cy="0" r="2.5" fill="${SK}"/><circle cx="43" cy="0" r="2.5" fill="${SK}"/>`+sl(19,-1,42,-14)+sl(45,0,60,0),
+ BTN:sl(0,0,15,0)+`<circle cx="17" cy="0" r="2.5" fill="${SK}"/><circle cx="43" cy="0" r="2.5" fill="${SK}"/>`+sl(14,-10,46,-10)+sl(30,-10,30,-20)+sl(24,-20,36,-20)+sl(45,0,60,0),
+ F:sl(0,0,14,0)+`<rect x="14" y="-6" width="32" height="12" stroke="${SK}" stroke-width="2" fill="none"/>`+sl(14,0,46,0)+sl(46,0,60,0),
+ BAT:sl(0,0,24,0)+sl(24,-14,24,14)+sl(30,-7,30,7)+sl(36,-14,36,14)+sl(42,-7,42,7)+sl(42,0,60,0)+st(18,-12,'+','middle',SK,12),
+ XT:sl(0,0,20,0)+sl(20,-11,20,11)+`<rect x="25" y="-12" width="10" height="24" stroke="${SK}" stroke-width="2" fill="none"/>`+sl(40,-11,40,11)+sl(40,0,60,0),
+ LAMP:sl(0,0,16,0)+`<circle cx="30" cy="0" r="14" stroke="${SK}" stroke-width="2" fill="none"/>`+sl(20,-10,40,10)+sl(20,10,40,-10)+sl(44,0,60,0),
+ M:sl(0,0,16,0)+`<circle cx="30" cy="0" r="14" stroke="${SK}" stroke-width="2" fill="none"/>`+st(30,5,'M','middle',SK,14)+sl(44,0,60,0),
+ COIL:sl(0,0,14,0)+`<rect x="14" y="-10" width="32" height="20" stroke="${SK}" stroke-width="2" fill="none"/>`+sl(14,10,46,-10)+sl(46,0,60,0),
+ AC:sl(0,0,16,0)+`<circle cx="30" cy="0" r="14" stroke="${SK}" stroke-width="2" fill="none"/>`+sp('M22 0q4 -8 8 0t8 0')+sl(44,0,60,0)
+};
+// đặt linh kiện: hướng h (→), v (↓), u (↑), l (←)
+const sc=(k,x,y,dir='h',lab='',val='')=>{const rot={h:0,v:90,u:-90,l:180}[dir];let g=`<g transform="translate(${x} ${y}) rotate(${rot})">${SHAPE[k]}</g>`;
+  if(lab||val){if(dir==='h'||dir==='l'){const cx=dir==='h'?x+30:x-30;g+=st(cx,y-18,lab)+(val?st(cx,y+26,val,'middle','#b9cfc2',12):'')}else{const cy=dir==='v'?y+30:y-30;g+=st(x+18,cy-2,lab,'start')+(val?st(x+18,cy+14,val,'start','#b9cfc2',12):'')}}return g};
+const sgnd=(x,y)=>sl(x,y,x,y+8)+sl(x-12,y+8,x+12,y+8)+sl(x-7,y+13,x+7,y+13)+sl(x-2,y+18,x+2,y+18);
+const svcc=(x,y,t)=>sl(x,y,x,y-10)+sl(x-10,y-10,x+10,y-10)+st(x,y-16,t,'middle',SA,13);
+const sport=(x,y,t,a='end')=>`<circle cx="${x}" cy="${y}" r="4" stroke="${SK}" stroke-width="2" fill="none"/>`+st(a==='end'?x+6:x-6,y-10,t,a,SA,12);
+// transistor: chân B/G ở (x-30,y), C/D ở (x+10,y-40), E/S ở (x+10,y+40)
+const snpn=(x,y,lab='',pnp=false)=>`<circle cx="${x+2}" cy="${y}" r="21" stroke="${SK}" stroke-width="1.5" fill="none" opacity=".6"/>`+sl(x-30,y,x-8,y)+sl(x-8,y-14,x-8,y+14)+sl(x-8,y-6,x+10,y-20)+sl(x+10,y-20,x+10,y-40)+sl(x-8,y+6,x+10,y+20)+sl(x+10,y+20,x+10,y+40)+(pnp?sp(`M${x-6} ${y+7}l8 1l-3 7Z`,SK):sp(`M${x+10} ${y+20}l-9 -1l4 -7Z`,SK))+(lab?st(x+30,y+4,lab,'start'):'');
+const snmos=(x,y,lab='',p=false)=>sl(x-30,y,x-12,y)+sl(x-12,y-14,x-12,y+14)+sl(x-6,y-16,x-6,y-6)+sl(x-6,y-4,x-6,y+4)+sl(x-6,y+6,x-6,y+16)+sl(x-6,y-11,x+10,y-11)+sl(x+10,y-11,x+10,y-40)+sl(x-6,y+11,x+10,y+11)+sl(x+10,y+11,x+10,y+40)+sl(x-6,y,x+10,y)+sl(x+10,y,x+10,y+11)+(p?sp(`M${x+4} ${y}l-8 -4l0 8Z`,SK):sp(`M${x-6} ${y}l8 -4l0 8Z`,SK))+(lab?st(x+24,y+4,lab,'start'):'');
+const sopamp=(x,y,lab='')=>sp(`M${x} ${y-36}L${x} ${y+36}L${x+66} ${y}Z`)+st(x+10,y-12,'−','middle',SK,16)+st(x+10,y+22,'+','middle',SK,16)+(lab?st(x+24,y+5,lab,'start','#b9cfc2',11):'');
+const sbox=(x,y,w,h,t)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" stroke="${SK}" stroke-width="2" fill="rgba(255,255,255,.04)"/>`+st(x+w/2,y+h/2+5,t,'middle',SK,13);
+const sbg=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" role="img" style="width:100%;display:block">${inner}</svg>`;
+
+// ===================== HƯỚNG DẪN ĐO KIỂM =====================
+const MEAS=[
+{id:'vom',t:'Cơ bản về đồng hồ VOM',ic:'VOM',s:['Que <b>đen</b> cắm cổng COM. Que <b>đỏ</b> cắm cổng VΩ để đo áp, điện trở, diode; cắm cổng mA hoặc 10A <b>chỉ khi đo dòng</b>.','Đo <b>điện áp</b>: mắc song song với điểm cần đo, chọn V⎓ (một chiều) hoặc V~ (xoay chiều).','Đo <b>dòng điện</b>: phải cắt mạch và mắc đồng hồ <b>nối tiếp</b>. Bắt đầu ở thang 10A rồi mới hạ xuống mA.','Đo <b>điện trở, diode, thông mạch</b>: mạch phải <b>tắt nguồn</b> và xả hết tụ.','Thang diode/thông mạch có tiếng bíp: dùng dò đứt dây, chập mạch, kiểm tra cầu chì.'],
+ w:'Đo xong dòng điện nhớ rút que đỏ về cổng VΩ — để que ở cổng A rồi đo điện áp ổ cắm sẽ gây chập, nổ cầu chì đồng hồ. Đồng hồ <b>kim</b> ở thang Ω: que đen là cực DƯƠNG của pin bên trong (ngược đồng hồ số).'},
+{id:'do-r',t:'Đo điện trở',ic:'Ω',s:['Tắt nguồn mạch. Nếu đo trên mạch, nên nhấc ít nhất một chân điện trở ra để không bị linh kiện khác mắc song song làm sai số.','Chọn thang Ω (đồng hồ tự động) hoặc thang lớn hơn giá trị dự đoán.','Không chạm tay vào cả hai đầu khi đo điện trở lớn (> 100 kΩ) — người cũng dẫn điện.','So sánh với giá trị vòng màu ± sai số. Hiện OL (vô cùng) là điện trở đứt; giá trị lớn hơn nhiều là điện trở bị cháy biến chất.']},
+{id:'do-tu',t:'Đo tụ điện',ic:'C',s:['<b>Xả tụ trước khi đo</b> (tụ nguồn lớn: chạm hai chân qua điện trở 1–10 kΩ vài giây).','Đồng hồ có thang Cx/F: cắm thẳng vào hai chân, tụ hoá cắm đúng cực, đọc giá trị so với nhãn.','Không có thang đo tụ: dùng thang Ω với tụ hoá lớn — số chỉ tăng dần rồi lên OL là tụ còn nạp/xả được; đứng ở 0 Ω là tụ chập.','Tụ phồng đầu, chảy dịch, đáy bị đẩy lên: thay luôn dù đo vẫn ra giá trị.'],w:'Tụ khô (ESR cao) vẫn có thể đo đúng điện dung nhưng mạch nguồn chạy sai — cần đồng hồ ESR hoặc thay thử.'},
+{id:'do-diode',t:'Đo diode',ic:'D',s:['Chọn thang diode (biểu tượng ▶|).','Que đỏ vào Anode, que đen vào Cathode (phía có vạch): đồng hồ hiện khoảng <b>0,5–0,7 V</b> (diode silic) hoặc <b>0,15–0,45 V</b> (Schottky).','Đảo que: phải hiện <b>OL</b>.','Cả hai chiều gần 0 V: diode <b>chập</b>. Cả hai chiều OL: diode <b>đứt</b>.']},
+{id:'do-led',t:'Đo LED',ic:'LED',s:['Thang diode, que đỏ vào chân dài (Anode), que đen vào chân ngắn.','LED đỏ, vàng, xanh lá thường sáng mờ và đồng hồ hiện ~1,6–2,2 V.','LED xanh dương/trắng cần ~2,7 V trở lên — nhiều đồng hồ không đủ áp làm LED sáng, không có nghĩa là LED hỏng.','Cách chắc chắn: pin 3 V (CR2032) hoặc nguồn 5 V nối tiếp điện trở 220 Ω.']},
+{id:'do-zener',t:'Đo diode Zener',ic:'Vz',s:['Thang diode: đo giống diode thường (chiều thuận ~0,7 V, chiều ngược OL) chỉ để biết còn sống.','Đo điện áp Zener: cấp nguồn cao hơn Vz qua điện trở 1 kΩ, Zener mắc ngược (Cathode về phía dương), đo áp hai đầu Zener.']},
+{id:'do-bjt',t:'Xác định chân & kiểm tra transistor BJT',ic:'BJT',s:['Thang diode. Tìm chân <b>B</b>: là chân mà khi đặt một que cố định ở đó, đo sang <b>hai</b> chân còn lại đều ra khoảng 0,6–0,7 V.','Que <b>đỏ</b> ở B đo được → transistor <b>NPN</b>. Que <b>đen</b> ở B đo được → <b>PNP</b>.','Phân biệt C và E: giá trị B–E thường lớn hơn B–C vài mV.','Giữa C và E đo cả hai chiều phải là OL (trừ transistor có diode bảo vệ C–E bên trong như TIP120, BU508D).','Đồng hồ có lỗ hFE: cắm đúng loại NPN/PNP và thứ tự chân để đọc hệ số khuếch đại.'],w:'Transistor Darlington (TIP122, TIP127) đo B–E khoảng 1,0–1,4 V. Có giá trị gần 0 ở bất kỳ cặp chân nào là transistor chập.'},
+{id:'do-mosfet',t:'Kiểm tra MOSFET',ic:'FET',s:['Chạm tay hoặc dây nối G với S để xả điện tích ở cổng.','Thang diode, MOSFET kênh N: que đỏ ở S, que đen ở D → ~0,4–0,7 V (diode thân). Đảo lại (đỏ D, đen S) → OL.','Kích dẫn: chạm que đỏ vào G, que đen vào S trong 1 giây (nạp cổng).','Đo lại D–S (đỏ D, đen S): giá trị giảm gần 0 → MOSFET dẫn tốt. Nối tắt G–S lần nữa → trở về OL.','G–S và G–D luôn phải OL. Có giá trị là cổng bị đánh thủng.'],w:'MOSFET kênh P làm tương tự nhưng đảo cực que. MOSFET cần VGS cao (IRF540, IRFZ44N) có thể không mở hết với đồng hồ thang diode 2–3 V.'},
+{id:'do-triac',t:'Kiểm tra Triac & SCR',ic:'SCR',s:['Thang diode: SCR có G–K khoảng 0,5–0,8 V một chiều; A–K hai chiều đều OL.','Triac: G–MT1 có giá trị nhỏ hai chiều; MT1–MT2 hai chiều OL.','Thử kích dẫn: pin 9 V nối tiếp LED + điện trở 1 kΩ vào A (MT2), K (MT1) về cực âm. Chạm G vào A qua điện trở 1 kΩ: LED sáng.','SCR: bỏ G ra LED vẫn sáng (tự giữ) cho đến khi ngắt nguồn — linh kiện tốt.'],w:'Không thử kích trực tiếp trên điện 220 V.'},
+{id:'do-relay',t:'Kiểm tra relay',ic:'RL',s:['Thang Ω, đo hai chân cuộn dây: relay 5 V khoảng 60–80 Ω, relay 12 V khoảng 250–400 Ω. OL là cuộn đứt.','Chưa cấp điện: COM–NC ≈ 0 Ω (bíp), COM–NO = OL.','Cấp đúng điện áp cho cuộn: nghe tiếng "tách", COM–NO ≈ 0 Ω, COM–NC = OL.','Tiếp điểm đo ra vài Ω trở lên: tiếp điểm bị cháy rỗ, dễ nóng khi tải lớn.']},
+{id:'do-cuon',t:'Cuộn cảm & biến áp',ic:'L',s:['Thang Ω: cuộn cảm phải thông mạch (vài Ω trở xuống). OL là đứt dây.','Biến áp: cuộn sơ cấp (220 V) có điện trở <b>lớn hơn</b> cuộn thứ cấp — dùng để nhận biết cuộn nào là sơ cấp.','Giữa cuộn sơ cấp và thứ cấp, giữa cuộn và lõi sắt: phải OL (cách điện tốt).'],w:'Chập vài vòng dây không đo được bằng Ω — dấu hiệu là biến áp nóng bất thường khi không tải. Cần máy đo LCR hoặc thay thử.'},
+{id:'do-opto',t:'Kiểm tra opto (PC817…)',ic:'OPT',s:['Phía LED (chân 1–2): thang diode, đỏ ở Anode đen ở Cathode ~1,0–1,2 V; đảo lại OL.','Phía transistor (C–E): thang Ω khi LED tắt phải rất lớn/OL.','Cấp LED bằng pin 3–5 V qua điện trở 330 Ω–1 kΩ, đo lại C–E (đỏ C, đen E): điện trở giảm mạnh → opto tốt.']},
+{id:'do-onap',t:'Kiểm tra IC ổn áp (78xx, AMS1117…)',ic:'REG',s:['Đo khi mạch <b>có điện</b>, thang V⎓, que đen ở GND.','Đo chân IN: phải lớn hơn điện áp ra ít nhất 2 V (78xx) hoặc 1,2 V (AMS1117).','Đo chân OUT: đúng điện áp danh định ±4%.','IN đủ mà OUT bằng 0 hoặc thấp: tháo tải ra đo lại — vẫn sai là IC hỏng; đúng rồi là tải phía sau bị chập.']},
+{id:'do-thach',t:'Thạch anh & IC',ic:'XT',s:['VOM chỉ kiểm tra được thạch anh không bị chập (thang Ω phải OL).','Muốn biết thạch anh có dao động không: dùng máy hiện sóng đo chân XTAL của vi điều khiển, hoặc thay thử.','IC số: kiểm tra nguồn VCC–GND đúng, chân Reset ở mức không bị giữ, sau đó mới nghi IC hỏng.']},
+{id:'do-dong',t:'Đo dòng tiêu thụ của mạch',ic:'mA',s:['Chuyển que đỏ sang cổng mA (dưới 200–400 mA) hoặc 10A.','Cắt dây nguồn dương, nối đồng hồ vào giữa chỗ cắt (nối tiếp).','Bắt đầu thang lớn, hạ dần. Mạch chạy pin: đo cả lúc hoạt động và lúc ngủ để tính thời lượng pin (Công cụ tính → Thời lượng pin).'],w:'Cổng 10A thường chỉ chịu đo liên tục 10–15 giây.'},
+{id:'do-pin',t:'Kiểm tra pin & nguồn adapter',ic:'BAT',s:['Đo điện áp không tải, sau đó đo khi có tải (đang chạy mạch).','Pin Li-ion: 4,2 V đầy, 3,7 V còn khoảng một nửa, dưới 3,0 V cạn.','Áp tụt mạnh khi có tải (vd từ 4,0 V xuống 3,2 V): pin chai, nội trở lớn.','Adapter: không tải thường cao hơn nhãn 5–10%; có tải phải ổn định gần nhãn.']}
+];
+const MEASMAP={bjt:'do-bjt',fet:'do-mosfet',diode:'do-diode',thy:'do-triac',reg:'do-onap',opto:'do-opto'};
+const measFor=c=>({led:'do-led',ledrgb:'do-led',irled:'do-led',zener:'do-zener',res:'do-r',respower:'do-r',resnet:'do-r',pot:'do-r',capc:'do-tu',cape:'do-tu',tantalum:'do-tu',capfilm:'do-tu',supercap:'do-tu',inductor:'do-cuon',trafo:'do-cuon',relay:'do-relay',relaymod:'do-relay',xtal:'do-thach',xtal32k:'do-thach',fuse:'do-r',batt18650:'do-pin',cr2032:'do-pin',seg7:'do-led',seg4:'do-led'})[c.id]||MEASMAP[c.cat]||null;
+let msel='vom';
+function measPage(){
+  const g=MEAS.find(x=>x.id===msel)||MEAS[0];msel=g.id;
+  $('#app').innerHTML=`<div class="grid"><div class="list">${MEAS.map(x=>`<button data-meas="${x.id}" class="${x.id===msel?'on':''}"><span class="pk">${esc(x.ic)}</span><span><b>${esc(x.t)}</b></span></button>`).join('')}</div>
+<article class="det tdet" id="mdet"><span class="small">Hướng dẫn đo kiểm bằng đồng hồ vạn năng</span><h2 style="font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:4px 0 14px">${esc(g.t)}</h2>
+<ol class="steps">${g.s.map(s=>`<li>${s}</li>`).join('')}</ol>${g.w?`<div class="note"><p><b>Lưu ý:</b> ${g.w}</p></div>`:''}</article></div>`;
+}
+
+// ===================== KÝ HIỆU SƠ ĐỒ =====================
+const gAND=(x,y)=>sp(`M${x} ${y-20}h22a20 20 0 0 1 0 40h-22Z`),gOR=(x,y)=>sp(`M${x-4} ${y-20}q30 0 46 20q-16 20 -46 20q10 -20 0 -40Z`),bub=(x,y)=>`<circle cx="${x}" cy="${y}" r="4.5" stroke="${SK}" stroke-width="2" fill="none"/>`;
+const gate=(k)=>{let g='';const ins=sl(2,32,20,32)+sl(2,52,20,52);
+  if(k==='NOT')return sl(2,42,24,42)+sp('M24 24L24 60L54 42Z')+bub(59,42)+sl(64,42,88,42);
+  if(k==='AND'||k==='NAND')g=ins+gAND(20,42)+(k==='NAND'?bub(67,42)+sl(72,42,88,42):sl(62,42,88,42));
+  if(k==='OR'||k==='NOR'||k==='XOR')g=ins+gOR(20,42)+(k==='XOR'?sp('M10 22q10 20 0 40'):'')+(k==='NOR'?bub(67,42)+sl(72,42,88,42):sl(62,42,88,42));return g};
+const SYM=[
+['Điện trở','IEC (châu Âu, VN dùng)',sc('R',14,42)],['Điện trở','ANSI (Mỹ, Nhật)',sc('RZ',14,42)],['Biến trở / chiết áp','Mũi tên = thay đổi được',sc('POT',14,42)],
+['Tụ điện','Không phân cực',sc('C',14,42)],['Tụ có cực (tụ hoá)','Bản cong là cực âm',sc('CP',14,42)],['Tụ biến đổi','Tụ xoay, trimmer',sc('CV',14,42)],
+['Cuộn cảm','Lõi không khí',sc('L',14,42)],['Cuộn cảm lõi sắt/ferrite','Hai vạch = lõi',sc('LC',14,42)],
+['Biến áp','2 cuộn dây + lõi',`<g transform="translate(30 12) rotate(90)">${SHAPE.L}</g><g transform="translate(58 12) rotate(90)">${SHAPE.L}</g>`+sl(42,14,42,70)+sl(46,14,46,70)],
+['Diode','Dòng đi theo chiều tam giác',sc('D',14,42)],['Diode Zener','Ổn áp, mắc ngược',sc('Z',14,42)],['Diode Schottky','Sụt áp thấp',sc('SCH',14,42)],
+['LED','Mũi tên đi ra = phát sáng',sc('LED',14,48)],['Photodiode','Mũi tên đi vào = thu sáng',sc('PD',14,48)],
+['Transistor NPN','Mũi tên đi ra ở chân E',snpn(52,42)],['Transistor PNP','Mũi tên đi vào ở chân E',snpn(52,42,'',true)],
+['MOSFET kênh N','Mũi tên chỉ vào kênh',snmos(52,42)],['MOSFET kênh P','Mũi tên chỉ ra ngoài',snmos(52,42,'',true)],
+['Op-amp','− đảo, + không đảo',sl(2,30,16,30)+sl(2,54,16,54)+sopamp(16,42)+sl(82,42,92,42)],
+['Cổng AND','IEC: hộp chữ "&"',gate('AND')],['Cổng OR','IEC: hộp chữ "≥1"',gate('OR')],['Cổng NOT','IEC: hộp "1" + vòng tròn',gate('NOT')],
+['Cổng NAND','AND + vòng tròn đảo',gate('NAND')],['Cổng NOR','OR + vòng tròn đảo',gate('NOR')],['Cổng XOR','IEC: hộp chữ "=1"',gate('XOR')],
+['Công tắc','Thường hở',sc('SW',14,46)],['Nút nhấn','Nhấn mới đóng',sc('BTN',14,50)],['Cuộn dây relay','Hộp có gạch chéo (IEC)',sc('COIL',14,42)],
+['Cầu chì','IEC: hộp có đường xuyên',sc('F',14,42)],['Pin / ắc quy','Vạch dài là cực dương',sc('BAT',14,42)],['Nguồn xoay chiều','Hình sin trong vòng tròn',sc('AC',14,42)],
+['Đất (GND)','Mass chung của mạch',sgnd(44,30)],['Mass vỏ (chassis)','Nối vỏ kim loại',sl(44,30,44,40)+sl(30,40,58,40)+sl(30,40,24,50)+sl(44,40,38,50)+sl(58,40,52,50)],
+['Bóng đèn','Vòng tròn có dấu ×',sc('LAMP',14,42)],['Động cơ','Chữ M trong vòng tròn',sc('M',14,42)],['Thạch anh','Tinh thể giữa hai bản',sc('XT',14,42)],
+['Loa','',sp('M30 32h10v20h-10Z')+sp('M40 32l14 -12v44l-14 -12')],['Ăng-ten','',sl(44,70,44,24)+sl(44,40,28,18)+sl(44,40,60,18)+sl(28,18,60,18)],
+['Vôn kế / Ampe kế','V hoặc A trong vòng tròn',sl(6,42,28,42)+`<circle cx="44" cy="42" r="16" stroke="${SK}" stroke-width="2" fill="none"/>`+st(44,47,'V','middle',SK,15)+sl(60,42,82,42)],
+['SCR (thyristor)','Diode + chân G',sc('D',14,42)+sl(52,42,62,58)],['Triac','Hai diode ngược chiều + G',sp('M30 22L30 62M58 22L58 62')+sp('M30 30L58 30L44 42Z',SK)+sp('M30 54L58 54L44 42Z')+sl(10,42,30,42)+sl(58,42,78,42)+sl(52,54,62,70)]
+];
+function symPage(){
+  $('#app').innerHTML=`<p class="small" style="margin:0 0 12px">Ký hiệu thường gặp trên sơ đồ nguyên lý. Việt Nam và châu Âu dùng chuẩn IEC; tài liệu Mỹ, Nhật hay dùng ANSI (điện trở răng cưa, cổng logic dạng hình).</p>
+<div class="syms">${SYM.map(([n,d,s])=>`<div class="sym"><div class="symg">${sbg(96,84,s)}</div><b>${esc(n)}</b>${d?`<small>${esc(d)}</small>`:''}</div>`).join('')}</div>`;
+}
+
+// ===================== MẠCH ỨNG DỤNG MẪU =====================
+const CIR=[
+{id:'c7805',t:'Nguồn 5 V dùng 7805',d:'Ổn áp 5 V cho vi điều khiển, cảm biến từ nguồn 7–20 V.',
+ svg:()=>sbg(620,250,sport(30,60,'VIN 9–12V','start')+sl(34,60,120,60)+sd(80,60)+sc('C',80,60,'v','C1','0.33µF')+sgnd(80,120)+sbox(120,40,90,60,'7805')+st(132,56,'IN','start','#b9cfc2',10)+st(198,56,'OUT','end','#b9cfc2',10)+sl(165,100,165,130)+sgnd(165,130)+sl(210,60,560,60)+sd(270,60)+sc('C',270,60,'v','C2','0.1µF')+sgnd(270,120)+sd(360,60)+sc('CP',360,60,'v','C3','100µF')+sgnd(360,120)+sd(450,60)+sc('R',450,60,'v','R1','330Ω')+sc('LED',450,120,'v','LED')+sgnd(450,180)+sport(566,60,'+5V','start')),
+ parts:['7805 (TO-220)','C1 0,33 µF gốm, C2 0,1 µF gốm','C3 100 µF 16 V tụ hoá','R1 330 Ω + LED báo nguồn','Diode 1N4007 nối tiếp ở VIN để chống cắm ngược (tuỳ chọn)'],
+ note:'Tụ C1, C2 đặt sát chân IC. Dòng trên 300 mA hoặc VIN cao: bắt tản nhiệt (công suất = (VIN − 5) × I).',links:['7805','1n4007']},
+{id:'c317',t:'Nguồn điều chỉnh LM317 (1,25–20 V)',d:'Chỉnh điện áp ra bằng biến trở.',
+ svg:()=>sbg(620,270,sport(30,60,'VIN ≤ 28V','start')+sl(34,60,150,60)+sd(90,60)+sc('C',90,60,'v','C1','0.1µF')+sgnd(90,120)+sbox(150,40,100,60,'LM317')+st(162,56,'IN','start','#b9cfc2',10)+st(238,56,'OUT','end','#b9cfc2',10)+st(200,94,'ADJ','middle','#b9cfc2',10)+sl(250,60,560,60)+sd(320,60)+sc('R',320,60,'v','R1','240Ω')+sl(320,120,320,130)+sl(200,100,200,130)+sl(200,130,320,130)+sd(320,130)+sc('POT',320,130,'v','R2','5kΩ')+sgnd(320,190)+sd(440,60)+sc('CP',440,60,'v','C2','10–100µF')+sgnd(440,120)+sport(566,60,'VOUT','start')),
+ parts:['LM317 (TO-220) + tản nhiệt','R1 240 Ω (OUT–ADJ)','R2 biến trở 5 kΩ (ADJ–GND)','C1 0,1 µF, C2 10–100 µF'],note:'VOUT = 1,25 × (1 + R2/R1): R2 = 5 kΩ → tối đa ≈ 27 V. Nguồn vào cần cao hơn VOUT ít nhất 3 V. Tính nhanh ở Công cụ tính → LM317.',links:['lm317']},
+{id:'cbridge',t:'Nguồn chỉnh lưu cầu + tụ lọc',d:'Biến áp → cầu diode → tụ lọc → DC.',
+ svg:()=>sbg(620,250,`<g transform="translate(60 40) rotate(90)">${SHAPE.L}</g><g transform="translate(96 40) rotate(90)">${SHAPE.L}</g>`+sl(74,40,74,100)+sl(80,40,80,100)+st(48,130,'220V~','middle')+st(110,130,'12V~','start')+sl(96,40,180,40)+sl(96,100,180,100)+sbox(180,30,110,80,'Cầu diode')+st(186,46,'~','start','#b9cfc2',12)+st(186,104,'~','start','#b9cfc2',12)+st(284,46,'+','end','#b9cfc2',12)+st(284,104,'−','end','#b9cfc2',12)+sl(290,40,560,40)+sl(290,100,330,100)+sl(330,100,330,190)+sl(330,190,560,190)+sd(380,40)+sc('CP',380,40,'v','C1','2200µF 25V')+sl(380,100,380,190)+sd(380,190)+sd(490,40)+sc('R',490,40,'v','Tải')+sl(490,100,490,190)+sd(490,190)+sport(566,40,'+16V','start')+sport(566,190,'GND','start')+sgnd(330,190)),
+ parts:['Biến áp 220 V → 12 V','Cầu diode 2–3 A (KBP307, 2W10) hoặc 4 × 1N4007','C1 2200 µF 25 V (khoảng 1000 µF cho mỗi 1 A tải)'],note:'DC sau tụ ≈ 12 × 1,41 − 1,4 ≈ 15,5 V khi không tải. Phía 220 V phải có cầu chì và cách điện cẩn thận. Tính tụ theo độ gợn ở Công cụ tính → Tụ lọc chỉnh lưu.',links:['bridge','trafo','cape']},
+{id:'crelay',t:'Transistor NPN đóng relay từ vi điều khiển',d:'Chân Arduino/ESP32 bật relay 5 V an toàn.',
+ svg:()=>sbg(620,290,sport(40,170,'Chân MCU','start')+sl(44,170,110,170)+sc('R',110,170,'h','R1','1kΩ')+sl(170,170,200,170)+snpn(230,170,'Q1 2N2222')+sl(240,210,240,240)+sgnd(240,240)+sl(240,130,240,110)+sd(240,110)+sc('COIL',240,110,'u','Relay','5V')+sl(240,50,240,30)+sd(240,30)+svcc(240,30,'+5V')+sl(240,110,330,110)+sc('D',330,110,'u','D1','1N4007')+sl(330,50,330,30)+sl(240,30,330,30)+st(420,90,'COM / NO / NC','start')+st(420,110,'nối tải 220V hoặc 12V','start','#b9cfc2',12)),
+ parts:['Q1: 2N2222, S8050 hoặc BC337','R1: 1 kΩ (MCU 5 V) hoặc 470 Ω (MCU 3,3 V)','D1: 1N4007 song song cuộn relay, Cathode (vạch) về +5V','Relay 5 V (SRD-05VDC)'],note:'Diode D1 bắt buộc: khi tắt relay, cuộn dây sinh xung điện áp cao có thể phá transistor và vi điều khiển. Dòng base ≈ (5 − 0,7)/1 kΩ ≈ 4 mA đủ bão hoà cho dòng cuộn ~70 mA.',links:['2n2222','1n4007','relay']},
+{id:'cmos',t:'MOSFET kênh N điều khiển motor / LED 12 V',d:'Đóng cắt tải dòng lớn bằng chân PWM.',
+ svg:()=>sbg(620,300,sport(40,200,'PWM MCU','start')+sl(44,200,100,200)+sc('R',100,200,'h','R1','100Ω')+sl(160,200,200,200)+sd(180,200)+sc('R',180,200,'v','R2','10kΩ')+sgnd(180,260)+snmos(230,200,'Q1 IRLZ44N')+sl(240,240,240,262)+sgnd(240,262)+sl(240,160,240,140)+sd(240,140)+sc('M',240,140,'u','Motor')+sl(240,80,240,50)+sd(240,50)+svcc(240,50,'+12V')+sl(240,140,330,140)+sc('D',330,140,'u','D1','1N5819')+sl(330,80,330,50)+sl(240,50,330,50)+st(380,170,'GND nguồn 12V nối chung','start','#b9cfc2',12)+st(380,188,'với GND vi điều khiển','start','#b9cfc2',12)),
+ parts:['Q1: IRLZ44N (logic-level, chạy được 5 V/3,3 V)','R1: 100 Ω hạn dòng nạp cổng','R2: 10 kΩ kéo cổng xuống, tắt chắc khi MCU khởi động','D1: diode Schottky 1N5819/SS34 song song motor (bỏ khi tải là LED)'],note:'Không dùng IRFZ44N/IRF540 trực tiếp từ MCU 3,3 V — mở không hết, MOSFET nóng. Nhớ nối chung GND hai nguồn.',links:['irlz44n','1n5819']},
+{id:'c555',t:'NE555 nháy LED (astable)',d:'Mạch tạo xung kinh điển.',
+ svg:()=>sbg(620,300,svcc(120,40,'+9V')+sl(120,40,120,60)+sd(120,60)+sc('R',120,60,'v','R1','10kΩ')+sl(120,120,120,130)+sd(120,130)+sc('R',120,130,'v','R2','47kΩ')+sl(120,190,120,200)+sd(120,200)+sc('CP',120,200,'v','C1','10µF')+sgnd(120,260)+sbox(250,80,120,150,'NE555')+sl(120,130,250,130)+st(256,134,'7 DIS','start','#b9cfc2',10)+sl(120,200,200,200)+sl(200,170,200,215)+sl(200,170,250,170)+sl(200,215,250,215)+st(256,174,'6 THR','start','#b9cfc2',10)+st(256,219,'2 TRG','start','#b9cfc2',10)+sl(120,60,310,60)+sl(310,60,310,80)+st(310,96,'8 VCC  4 RST','middle','#b9cfc2',10)+sl(310,230,310,250)+sgnd(310,250)+st(310,224,'1 GND','middle','#b9cfc2',10)+sl(370,110,440,110)+st(364,114,'3 OUT','end','#b9cfc2',10)+sc('R',440,110,'h','R3','470Ω')+sc('LED',500,110,'v','LED')+sl(500,170,500,190)+sgnd(500,190)+sl(370,190,420,190)+st(364,194,'5 CV','end','#b9cfc2',10)+sc('C',420,190,'v','C2','10nF')+sgnd(420,250)),
+ parts:['NE555','R1 10 kΩ, R2 47 kΩ, C1 10 µF','C2 10 nF ở chân 5','R3 470 Ω + LED ở chân 3'],note:'f ≈ 1,44 / ((R1 + 2·R2)·C1) ≈ 1,4 Hz. Chân 4 và 8 nối +VCC. Tính nhanh ở Công cụ tính → NE555.',links:['ne555']},
+{id:'copamp',t:'Op-amp khuếch đại không đảo',d:'Khuếch đại tín hiệu cảm biến nhỏ.',
+ svg:()=>sbg(620,260,sport(180,156,'VIN','start')+sl(184,156,200,156)+sopamp(200,138,'LM358')+sl(266,138,420,138)+sd(360,138)+sport(426,138,'VOUT','start')+sl(200,120,110,120)+sl(110,120,110,60)+sl(110,60,240,60)+sc('R',240,60,'h','Rf','100kΩ')+sl(300,60,360,60)+sl(360,60,360,138)+sd(110,120)+sc('R',110,120,'v','Rin','10kΩ')+sl(110,180,110,190)+sgnd(110,190)+st(460,200,'G = 1 + Rf/Rin = 11','start')),
+ parts:['Op-amp LM358 (nguồn đơn) hoặc MCP6002 (rail-to-rail 3,3 V)','Rin 10 kΩ, Rf 100 kΩ','Tụ 100 nF sát chân nguồn op-amp'],note:'Ngõ ra LM358 với nguồn 5 V chỉ lên tối đa ~3,5 V. Tính hệ số ở Công cụ tính → Op-amp.',links:['lm358']},
+{id:'copto',t:'Opto PC817 cách ly tín hiệu 12–24 V vào MCU',d:'Đọc nút/cảm biến công nghiệp an toàn.',
+ svg:()=>sbg(620,290,'<g transform="translate(0 30)">'+sport(40,70,'IN 12–24V','start')+sl(44,70,90,70)+sc('R',90,70,'h','R1','2.2kΩ')+sl(150,70,190,70)+`<rect x="190" y="40" width="160" height="150" rx="4" stroke="${SK}" stroke-width="2" fill="rgba(255,255,255,.04)"/>`+st(270,60,'PC817','middle',SK,13)+sc('D',220,80,'v')+sl(190,70,220,70)+sl(220,70,220,80)+sl(220,140,220,170)+sl(190,170,220,170)+sl(44,170,190,170)+sport(40,170,'GND ngoài','start')+sp('M248 110l14 0M256 104l6 6l-6 6')+snpn(300,110)+sl(310,70,310,60)+sl(310,60,350,60)+sl(310,150,310,170)+sl(310,170,350,170)+sl(350,60,460,60)+sd(420,60)+sc('R',420,60,'u','R2','10kΩ')+svcc(420,0,'+3.3V')+sport(560,60,'Chân MCU','end')+sl(460,60,556,60)+sl(350,170,420,170)+sgnd(420,170)+'</g>'),
+ parts:['PC817','R1 2,2 kΩ (24 V) hoặc 1 kΩ (12 V)','R2 10 kΩ kéo lên nguồn MCU (hoặc dùng INPUT_PULLUP)'],note:'Hai GND hai bên phải tách riêng thì mới cách ly. Tín hiệu đảo: có điện vào → chân MCU xuống 0.',links:['pc817']},
+{id:'cbtn',t:'Nút nhấn pull-up & cầu phân áp đo pin',d:'Hai mạch đầu vào cơ bản nhất cho vi điều khiển.',
+ svg:()=>sbg(620,270,svcc(90,40,'3.3V')+sl(90,40,90,50)+sc('R',90,50,'v','R1','10kΩ')+sl(90,110,90,120)+sd(90,120)+sl(90,120,200,120)+sport(204,120,'D2','start')+sc('BTN',90,120,'v','Nút')+sgnd(90,180)+st(90,240,'Nhấn → đọc 0','middle','#b9cfc2',12)+svcc(380,40,'VBAT ≤ 13V')+sl(380,40,380,50)+sc('R',380,50,'v','R2','100kΩ')+sl(380,110,380,120)+sd(380,120)+sl(380,120,520,120)+sport(524,120,'A0','start')+sc('R',380,120,'v','R3','33kΩ')+sgnd(380,180)+sd(470,120)+sc('C',470,120,'v','C1','100nF')+sgnd(470,180)+st(430,240,'VA0 = VBAT × 33/133','middle','#b9cfc2',12)),
+ parts:['R1 10 kΩ kéo lên (có thể bỏ, dùng INPUT_PULLUP)','R2 100 kΩ, R3 33 kΩ: 13 V → 3,2 V','C1 100 nF lọc nhiễu cho ADC'],note:'Điện trở lớn (100 kΩ) để tiêu hao ít dòng từ pin. Tính tỉ lệ ở Công cụ tính → Bộ phân áp.',links:[]}
+];
+let csel='c7805';
+function cirPage(){const c=CIR.find(x=>x.id===csel)||CIR[0];csel=c.id;
+  $('#app').innerHTML=`<div class="grid"><div class="list">${CIR.map(x=>`<button data-cir="${x.id}" class="${x.id===csel?'on':''}"><span class="pk">SƠ ĐỒ</span><span style="min-width:0"><b>${esc(x.t)}</b><small>${esc(x.d)}</small></span></button>`).join('')}</div>
+<article class="det tdet"><span class="small">Mạch ứng dụng mẫu</span><h2 style="font-size:clamp(24px,3.4vw,32px);line-height:1.1;margin:4px 0 6px">${esc(c.t)}</h2><p class="small" style="margin:0 0 10px">${esc(c.d)}</p>
+<div class="board" style="margin:0 0 12px">${c.svg()}</div><h3>Linh kiện</h3><ul>${c.parts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><div class="note"><p>${esc(c.note)}</p></div>
+${c.links.length?`<p class="small">Xem sơ đồ chân: ${c.links.map(id=>{const x=all().find(y=>y.id===id);return x?`<a href="#tra-cuu" data-goto="${id}">${esc(x.n)}</a>`:''}).join(' · ')}</p>`:''}</article></div>`;
+}
+
+// ===================== TÌM THEO THÔNG SỐ & SO SÁNH =====================
+// [id, loại, V tối đa, I tối đa (A), ghi chú, logic-level]
+const PRM=[
+['irfz44n','n',55,49,'17,5 mΩ',0],['irlz44n','n',55,47,'22 mΩ @5V',1],['irf540n','n',100,33,'44 mΩ',0],['irf3205','n',55,110,'8 mΩ',0],['irf840','n',500,8,'0,85 Ω',0],['irf520','n',100,9.2,'0,27 Ω',0],
+['2n7000','n',60,0.2,'5 Ω',1],['bs170','n',60,0.5,'1,2 Ω',1],['2n7002','n',60,0.3,'~3 Ω',1],['ao3400','n',30,5.7,'30 mΩ @4,5V',1],['irfp460','n',500,20,'0,27 Ω',0],['igbt','n',1200,25,'IGBT',0],
+['irf9540','p',100,23,'117 mΩ',0],['irf4905','p',55,74,'20 mΩ',0],['ao3401','p',30,4,'50 mΩ @4,5V',1],
+['2n2222','npn',40,0.6,'hFE 100–300'],['2n3904','npn',40,0.2,'hFE 100–300'],['bc547','npn',45,0.1,'hFE 110–800'],['s8050','npn',25,0.5,'hFE 85–300'],['c1815','npn',50,0.15,'hFE 70–700'],['bc337','npn',45,0.8,'hFE 100–630'],['s9013','npn',25,0.5,'hFE 64–300'],
+['2n5551','npn',160,0.6,'cao áp'],['mpsa42','npn',300,0.5,'cao áp'],['bd139','npn',80,1.5,'TO-126'],['d882','npn',30,3,'TO-126'],['tip31','npn',100,3,'40 W'],['tip41','npn',100,6,'65 W'],['tip122','npn',100,5,'Darlington'],['mje13005','npn',400,4,'cao áp'],['2n3055','npn',60,15,'115 W'],
+['2n3906','pnp',40,0.2,'hFE 100–300'],['bc557','pnp',45,0.1,'hFE 125–800'],['s8550','pnp',25,0.5,'hFE 85–300'],['a1015','pnp',50,0.15,'hFE 70–400'],['bc327','pnp',45,0.8,'hFE 100–630'],['2n2907','pnp',60,0.6,'hFE 100–300'],['s9012','pnp',25,0.5,''],['tip42','pnp',100,6,'65 W'],
+['1n4007','diode',1000,1,'chỉnh lưu'],['1n4148','diode',100,0.2,'tín hiệu, nhanh'],['1n5819','diode',40,1,'Schottky'],['1n5408','diode',1000,3,'chỉnh lưu'],['uf4007','diode',1000,1,'phục hồi nhanh'],['ss34','diode',40,3,'Schottky SMD'],
+['7805','reg',35,1.5,'5 V cố định'],['78l05','reg',20,0.1,'5 V TO-92'],['lm317','reg',40,1.5,'1,25–37 V'],['ams1117','reg',15,1,'LDO 3,3 V'],['mcp1700','reg',6,0.25,'LDO 3,3 V tĩnh thấp'],['lm2596','reg',40,3,'buck chỉnh được'],['7905','reg',35,1.5,'−5 V'],['lm337','reg',40,1.5,'âm chỉnh được']
+];
+const PTYPE={n:'MOSFET kênh N',p:'MOSFET kênh P',npn:'Transistor NPN',pnp:'Transistor PNP',diode:'Diode',reg:'Ổn áp'};
+let cmp=store.get('lk-cmp',[]),hist=store.get('lk-hist',[]);
+const pushHist=id=>{hist=[id,...hist.filter(x=>x!==id)].slice(0,10);store.set('lk-hist',hist)};
+const pkgName=c=>c.pkg==='DIP'?'DIP-'+c.pins.length:c.pkg.replace(/^TO/,'TO-').replace(/^SOT/,'SOT-');
+function findPage(){
+  const f=store.get('lk-find',{t:'n',v:'',i:'',lg:false,pk:''});
+  $('#app').innerHTML=`<section class="tool"><h3>Tìm linh kiện thay thế theo thông số</h3><p class="small">Lọc trong ${PRM.length} linh kiện bán dẫn và ổn áp có trong sổ tay.</p>
+<form id="fform" class="f" onsubmit="return false"><label>Loại<select id="ff_t">${Object.entries(PTYPE).map(([k,v])=>`<option value="${k}" ${k===f.t?'selected':''}>${v}</option>`).join('')}</select></label>
+<label>Điện áp tối đa ≥ (V)<input id="ff_v" class="mono" inputmode="decimal" value="${esc(f.v)}" placeholder="vd 60"></label><label>Dòng tối đa ≥ (A)<input id="ff_i" class="mono" inputmode="decimal" value="${esc(f.i)}" placeholder="vd 10"></label>
+<label>Vỏ<select id="ff_pk"><option value="">Tất cả</option>${['TO92','TO126','TO220','TO3','SOT23','SOT223','DIODE'].map(p=>`<option value="${p}" ${p===f.pk?'selected':''}>${p.replace(/^TO/,'TO-').replace(/^SOT/,'SOT-').replace('DIODE','Diode cắm')}</option>`).join('')}</select></label>
+<label style="flex-direction:row;align-items:center;gap:8px;min-height:44px"><input type="checkbox" id="ff_lg" ${f.lg?'checked':''} style="width:20px;height:20px;min-height:0"> Chỉ MOSFET logic-level (chạy 3,3–5 V)</label></form><div id="fres"></div></section>
+<section class="tool" style="margin-top:18px"><h3>So sánh linh kiện</h3><p class="small">Bấm “+ So sánh” ở kết quả lọc hoặc trong trang chi tiết linh kiện (tối đa 3).</p><div id="cres"></div></section>`;
+  findRun();cmpRender();
+}
+function findRun(){const f={t:$('#ff_t').value,v:$('#ff_v').value,i:$('#ff_i').value,lg:$('#ff_lg').checked,pk:$('#ff_pk').value};store.set('lk-find',f);
+  const V=parse(f.v),I=parse(f.i),L=PRM.filter(r=>r[1]===f.t&&(!isFinite(V)||r[2]>=V)&&(!isFinite(I)||r[3]>=I)&&(!f.lg||r[5])).map(r=>[r,all().find(c=>c.id===r[0])]).filter(([r,c])=>c&&(!f.pk||c.pkg===f.pk)).sort((a,b)=>a[0][3]-b[0][3]);
+  $('#fres').innerHTML=L.length?`<div class="scroll"><table><thead><tr><th>Mã</th><th style="text-align:right">V max</th><th style="text-align:right">I max</th><th>Đặc điểm</th><th>Vỏ</th><th></th></tr></thead><tbody>${L.map(([r,c])=>`<tr><td><b>${esc(c.n)}</b></td><td style="text-align:right;white-space:nowrap">${r[2]} V</td><td style="text-align:right;white-space:nowrap">${si(r[3],'A')}</td><td>${esc(r[4])}${r[5]?' · logic':''}</td><td style="white-space:nowrap">${esc(pkgName(c))}</td><td style="white-space:nowrap"><button class="mini" data-goto="${c.id}">Xem</button> <button class="mini" data-cmp="${c.id}">${cmp.includes(c.id)?'✓ Đã chọn':'+ So sánh'}</button></td></tr>`).join('')}</tbody></table></div><p class="small">${L.length} kết quả, xếp theo dòng tăng dần. Luôn kiểm tra thêm sơ đồ chân — linh kiện thay thế có thể khác thứ tự chân.</p>`:'<div class="empty">Không có linh kiện nào đạt điều kiện. Thử nới lỏng điều kiện hoặc tra trên alldatasheet.</div>';
+}
+function cmpRender(){const el=$('#cres');if(!el)return;const L=cmp.map(id=>all().find(c=>c.id===id)).filter(Boolean);
+  if(!L.length){el.innerHTML='<div class="empty">Chưa chọn linh kiện nào.</div>';return}
+  const keys=[...new Set(L.flatMap(c=>(c.s||[]).map(s=>s[0])))];
+  el.innerHTML=`<div class="scroll"><table><thead><tr><th></th>${L.map(c=>`<th><b style="color:var(--ink);font-size:15px">${esc(c.n)}</b><br><button class="mini" data-uncmp="${c.id}">Bỏ</button></th>`).join('')}</tr></thead><tbody>
+<tr><td class="k">Nhóm</td>${L.map(c=>`<td>${esc(CAT[c.cat]||'')}</td>`).join('')}</tr><tr><td class="k">Vỏ</td>${L.map(c=>`<td>${esc(pkgName(c))}</td>`).join('')}</tr>
+<tr><td class="k">Thứ tự chân</td>${L.map(c=>`<td class="mono" style="font-size:13px">${esc(c.pins.length>8?c.pins.length+' chân':c.pins.join(' – '))}</td>`).join('')}</tr>
+${keys.map(k=>`<tr><td class="k">${esc(k)}</td>${L.map(c=>`<td>${esc(((c.s||[]).find(s=>s[0]===k)||[,'—'])[1])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+}
+const toggleCmp=id=>{cmp=cmp.includes(id)?cmp.filter(x=>x!==id):[...cmp,id].slice(-3);store.set('lk-cmp',cmp)};
+
+// ===================== CÔNG CỤ: VI ĐIỀU KHIỂN & THIẾT KẾ MẠCH =====================
+Object.assign(TC,{vdk:'Vi điều khiển',tk:'Thiết kế mạch'});
+TOOLS.push(
+{id:'timer',c:'vdk',ic:'TIM',t:'Timer / PWM: Prescaler & ARR',d:'Tính PSC, ARR cho STM32; prescaler, TOP cho AVR.',f:[{k:'m',l:'Vi điều khiển',o:[['stm','STM32 (timer 16 bit)'],['avr16','AVR Timer1 16 bit (Uno)'],['avr8','AVR Timer0/2 8 bit']],v:'stm'},{k:'fc',l:'Xung nhịp timer',u:'Hz',v:'72M'},{k:'fo',l:'Tần số mong muốn',u:'Hz',v:'1k'}],
+ run:v=>{if(!ok(v.fc,v.fo)||v.fo<=0)return{err:'Nhập xung nhịp và tần số'};const T=v.fc/v.fo;
+  if(v.m==='stm'){const psc=Math.max(0,Math.ceil(T/65536)-1),arr=Math.round(T/(psc+1))-1;if(arr<1)return{err:'Tần số quá cao so với xung nhịp'};const fa=v.fc/((psc+1)*(arr+1));
+   return{m:`PSC = ${psc} · ARR = ${arr}`,r:[['Tần số thực tế',si(fa,'Hz')],['Sai số',fx((fa-v.fo)/v.fo*100,4)+' %'],['Độ phân giải PWM',fx(Math.log2(arr+1),1)+' bit ('+(arr+1)+' mức)'],['Duty 50% → CCR',Math.round((arr+1)/2)]],n:'STM32: f = fTIM / ((PSC+1)(ARR+1)). Blue Pill: TIM2–4 chạy 72 MHz khi APB1 prescaler ≠ 1. Duty = CCR / (ARR+1).'}}
+  const top=v.m==='avr16'?65535:255,N=[1,8,64,256,1024].find(n=>T/n-1<=top);if(!N)return{err:'Tần số quá thấp cho timer này'};const t=Math.round(T/N)-1;if(t<1)return{err:'Tần số quá cao'};const fa=v.fc/(N*(t+1));
+  return{m:`Prescaler = ${N} · TOP = ${t}`,r:[['Tần số thực tế',si(fa,'Hz')],['Sai số',fx((fa-v.fo)/v.fo*100,3)+' %'],['Độ phân giải PWM',fx(Math.log2(t+1),1)+' bit']],n:v.m==='avr16'?'Timer1 Fast PWM mode 14: TOP = ICR1, duty = OCR1A/(ICR1+1).':'Timer 8 bit: dùng mode Fast PWM với OCRA làm TOP (mất kênh A).'}}},
+{id:'baud',c:'vdk',ic:'UART',t:'Baud rate UART & sai số',d:'Tính UBRR (AVR) / BRR (STM32) và sai số.',f:[{k:'m',l:'Vi điều khiển',o:[['avr','AVR U2X = 0'],['avr2','AVR U2X = 1'],['stm','STM32 (oversampling 16)']],v:'avr'},{k:'fc',l:'Xung nhịp',u:'Hz',v:'16M'},{k:'b',l:'Baud mong muốn',v:'115200'}],
+ run:v=>{if(!ok(v.fc,v.b)||v.b<=0)return{err:'Nhập xung nhịp và baud'};let reg,ba,name;
+  if(v.m==='stm'){reg=Math.round(v.fc/v.b);ba=v.fc/reg;name='BRR = 0x'+reg.toString(16).toUpperCase()+' ('+reg+')'}else{const d=v.m==='avr'?16:8;reg=Math.max(0,Math.round(v.fc/(d*v.b))-1);ba=v.fc/(d*(reg+1));name='UBRR = '+reg}
+  const e=(ba-v.b)/v.b*100;return{m:name,r:[['Baud thực tế',fx(ba,0)],['Sai số',fx(e,2)+' %'],['Đánh giá',Math.abs(e)<=2?'Ổn (≤ 2%)':Math.abs(e)<=3?'Có thể lỗi lẻ tẻ':'Quá lớn — đổi baud hoặc thạch anh']],n:'Thạch anh 11,0592 / 14,7456 MHz cho sai số 0% với baud chuẩn. Arduino 16 MHz ở 115200: U2X = 0 sai số −3,5%, U2X = 1 (thư viện Arduino tự bật) còn +2,1%.'}}},
+{id:'heso',c:'vdk',ic:'0x',t:'Đổi hệ số: thập phân, hex, nhị phân',d:'Đổi qua lại giữa các hệ đếm, có dạng có dấu.',f:[{k:'x',l:'Giá trị',v:'0xFF',txt:1},{k:'b',l:'Hệ nhập vào',o:[['auto','Tự nhận (0x…, 0b…)'],['10','Thập phân'],['16','Hex'],['2','Nhị phân'],['8','Bát phân']],v:'auto'}],
+ run:v=>{let s=String(v.x||'').trim().replace(/[\s_]/g,''),b=v.b,neg=false;if(!s)return{err:'Nhập giá trị'};if(s[0]==='-'){neg=true;s=s.slice(1)}if(b==='auto'){if(/^0x/i.test(s)){b='16';s=s.slice(2)}else if(/^0b/i.test(s)){b='2';s=s.slice(2)}else if(/^0o/i.test(s)){b='8';s=s.slice(2)}else b='10'}
+  if(!s||!({'2':/^[01]+$/,'8':/^[0-7]+$/,'10':/^\d+$/,'16':/^[0-9a-f]+$/i}[b]).test(s))return{err:'Ký tự không hợp lệ cho hệ đã chọn'};let n=BigInt(0);for(const ch of s.toLowerCase())n=n*BigInt(+b)+BigInt(parseInt(ch,16));if(neg)n=-n;
+  const u=n<0n?null:n,bin=u==null?'—':u.toString(2),grp=bin.replace(/\B(?=(\d{4})+(?!\d))/g,' ');return{m:n.toString(10),r:[['Hex','0x'+(u==null?'—':u.toString(16).toUpperCase())],['Nhị phân',grp],['Bát phân',u==null?'—':'0o'+u.toString(8)],['Số bit cần',u==null?'—':bin.length],['Nếu là int8 có dấu',u!=null&&u<256n?String(u>127n?Number(u)-256:Number(u)):'—'],['Nếu là int16 có dấu',u!=null&&u<65536n?String(u>32767n?Number(u)-65536:Number(u)):'—']]}}},
+{id:'bjtsw',c:'tk',ic:'Rb',t:'Transistor làm khoá: điện trở base',d:'Đảm bảo transistor bão hoà khi đóng tải.',f:[{k:'Ic',l:'Dòng tải (collector)',u:'mA',v:'100'},{k:'h',l:'hFE nhỏ nhất (datasheet)',v:'100'},{k:'Vin',l:'Điện áp chân điều khiển',u:'V',v:'5'},{k:'k',l:'Hệ số dư (bão hoà sâu)',v:'5'},{k:'Vbe',l:'VBE',u:'V',v:'0.7'}],
+ run:v=>{if(!ok(v.Ic,v.h,v.Vin,v.k,v.Vbe)||v.Vin<=v.Vbe)return{err:'Nhập đủ thông số'};const Ib=v.Ic/1000/v.h*v.k,Rb=(v.Vin-v.Vbe)/Ib,Rs=(()=>{const e=Math.floor(Math.log10(Rb));let b=NaN;for(let k=-1;k<1;k++)for(const x of E24){const c=+(x*10**(e+k)).toPrecision(3);if(c<=Rb)b=c}return b})();
+  return{m:'Rb = '+si(Rs,'Ω'),r:[['Tính được',si(Rb,'Ω')],['Dòng base',si((v.Vin-v.Vbe)/Rs,'A')],['Dòng lấy từ chân MCU',(v.Vin-v.Vbe)/Rs*1000>20?'⚠ '+si((v.Vin-v.Vbe)/Rs,'A')+' > 20 mA — dùng Darlington/MOSFET':'OK ('+si((v.Vin-v.Vbe)/Rs,'A')+')']],n:'Chọn giá trị chuẩn nhỏ hơn để dư dòng base. Tải trên ~300 mA nên dùng MOSFET logic-level thay BJT.'}}},
+{id:'heat',c:'tk',ic:'°C/W',t:'Tản nhiệt: cần tản nhiệt cỡ nào?',d:'Tính nhiệt độ chip và nhiệt trở tản nhiệt cần.',f:[{k:'P',l:'Công suất toả nhiệt',u:'W',v:'3.5'},{k:'Ta',l:'Nhiệt độ môi trường',u:'°C',v:'35'},{k:'Tj',l:'Tj tối đa (datasheet)',u:'°C',v:'125'},{k:'pk',l:'Vỏ linh kiện',o:[['62,3','TO-220 (Rθja ≈ 62, Rθjc ≈ 3)'],['200,83','TO-92 (Rθja ≈ 200)'],['40,1.5','TO-247 (Rθja ≈ 40, Rθjc ≈ 0,5–1,5)'],['80,8','TO-126 (Rθja ≈ 80)'],['100,15','SOT-223 (≈ 100 trên mạch in)']],v:'62,3'},{k:'cs',l:'Rθcs keo tản nhiệt / mica',u:'°C/W',v:'0.5'}],
+ run:v=>{const[ja,jc]=v.pk.split(',').map(Number);if(!ok(v.P,v.Ta,v.Tj))return{err:'Nhập đủ thông số'};const Tn=v.Ta+v.P*ja,targ=v.Tj-20,Rsa=(targ-v.Ta)/v.P-jc-(v.cs||0);
+  return{m:Tn<=targ?'Không cần tản nhiệt':Rsa>0?'Tản nhiệt ≤ '+fx(Rsa,1)+' °C/W':'Không đủ — giảm công suất',r:[['Nhiệt độ chip khi không tản',fx(Tn,0)+' °C'],['Mục chạy an toàn (Tj − 20 °C)',targ+' °C'],['Nhiệt trở tản nhiệt cần (Rθsa)',Rsa>0?fx(Rsa,1)+' °C/W':'—']],n:'Tản nhiệt nhôm nhỏ TO-220 ~20–25 °C/W, cỡ trung ~5–10 °C/W, có quạt ~1–2 °C/W. Ổn áp tuyến tính: P = (Vin − Vout) × I.'}}},
+{id:'ripple',c:'tk',ic:'Vr',t:'Tụ lọc sau chỉnh lưu',d:'C = I / (f · ΔV) theo độ gợn cho phép.',f:[{k:'I',l:'Dòng tải',u:'A',v:'1'},{k:'Vr',l:'Độ gợn cho phép (đỉnh–đỉnh)',u:'V',v:'1'},{k:'k',l:'Kiểu chỉnh lưu',o:[['2','Toàn kỳ / cầu (100 Hz)'],['1','Nửa kỳ (50 Hz)']],v:'2'},{k:'f',l:'Tần số lưới',u:'Hz',v:'50'},{k:'Vac',l:'Điện áp thứ cấp (tuỳ chọn)',u:'V~',v:'12'}],
+ run:v=>{if(!ok(v.I,v.Vr,v.f)||v.Vr<=0)return{err:'Nhập I, ΔV, f'};const C=v.I/(v.f*(+v.k)*v.Vr),r=[['Giá trị chuẩn gợi ý',fx(eUp(C,[1,2.2,3.3,4.7,6.8])*1e6,0)+' µF']];if(ok(v.Vac)){const pk=v.Vac*1.414-(v.k==='2'?1.4:0.7);r.push(['Điện áp đỉnh sau chỉnh lưu',fx(pk,1)+' V']);r.push(['Điện áp trung bình có tải',fx(pk-v.Vr/2,1)+' V']);r.push(['Điện áp tụ nên chọn ≥',fx(pk*1.3,0)+' V'])}
+  return{m:fx(C*1e6,0)+' µF',r}}},
+{id:'buck',c:'tk',ic:'↓V',t:'Mạch hạ áp buck: cuộn cảm & tụ',d:'Tính L, C cho LM2596, MP1584, mạch buck tự thiết kế.',f:[{k:'Vi',l:'Vin',u:'V',v:'12'},{k:'Vo',l:'Vout',u:'V',v:'5'},{k:'Io',l:'Dòng ra',u:'A',v:'2'},{k:'fs',l:'Tần số đóng cắt',u:'Hz',v:'150k'},{k:'r',l:'Gợn dòng cuộn cảm',u:'%',v:'30'},{k:'dv',l:'Gợn áp ra cho phép',u:'mV',v:'50'}],
+ run:v=>{if(!ok(v.Vi,v.Vo,v.Io,v.fs,v.r,v.dv)||v.Vo>=v.Vi)return{err:'Vout phải nhỏ hơn Vin'};const D=v.Vo/v.Vi,dI=v.r/100*v.Io,L=(v.Vi-v.Vo)*D/(v.fs*dI),C=dI/(8*v.fs*v.dv/1000);
+  return{m:'L ≈ '+si(L,'H'),r:[['Duty cycle',fx(D*100,1)+' %'],['Gợn dòng ΔI',si(dI,'A')],['Dòng đỉnh cuộn cảm (chọn Isat ≥)',si(v.Io+dI/2,'A')],['Tụ ra tối thiểu',si(C,'F')+' (ESR thấp)']],n:'Công thức lý tưởng; tụ thực tế thường chọn lớn hơn nhiều (vd 220–470 µF low-ESR) vì ESR quyết định gợn. LM2596: datasheet khuyên L 33–68 µH.'}}},
+{id:'boost',c:'tk',ic:'↑V',t:'Mạch tăng áp boost: cuộn cảm & tụ',d:'Tính L, C cho MT3608, XL6009, mạch boost.',f:[{k:'Vi',l:'Vin',u:'V',v:'3.7'},{k:'Vo',l:'Vout',u:'V',v:'12'},{k:'Io',l:'Dòng ra',u:'A',v:'0.3'},{k:'fs',l:'Tần số đóng cắt',u:'Hz',v:'1.2M'},{k:'r',l:'Gợn dòng cuộn cảm',u:'%',v:'30'},{k:'dv',l:'Gợn áp ra cho phép',u:'mV',v:'100'}],
+ run:v=>{if(!ok(v.Vi,v.Vo,v.Io,v.fs,v.r,v.dv)||v.Vo<=v.Vi)return{err:'Vout phải lớn hơn Vin'};const D=1-v.Vi/v.Vo,Ii=v.Io/(1-D),dI=v.r/100*Ii,L=v.Vi*D/(v.fs*dI),C=v.Io*D/(v.fs*v.dv/1000);
+  return{m:'L ≈ '+si(L,'H'),r:[['Duty cycle',fx(D*100,1)+' %'],['Dòng vào trung bình',si(Ii,'A')],['Dòng đỉnh cuộn cảm (Isat ≥)',si(Ii+dI/2,'A')],['Tụ ra tối thiểu',si(C,'F')]],n:'Tính cho hiệu suất 100%; thực tế dòng vào lớn hơn ~15–20%. Pin phải cấp được dòng đỉnh này.'}}},
+{id:'filt',c:'tk',ic:'fc',t:'Bộ lọc RC / LC: tần số cắt',d:'Thông thấp, thông cao; tính C từ tần số mong muốn.',f:[{k:'m',l:'Kiểu',o:[['rc','RC bậc 1 (thông thấp hoặc thông cao)'],['lc','LC bậc 2 thông thấp']],v:'rc'},{k:'R',l:'R (với RC)',u:'Ω',v:'10k'},{k:'L',l:'L (với LC)',u:'H',v:'10u'},{k:'C',l:'C',u:'F',v:'100n'},{k:'fc',l:'Hoặc tần số cắt mong muốn (tính C)',u:'Hz',v:''}],
+ run:v=>{if(v.m==='rc'){if(ok(v.R,v.fc)&&v.fc>0){const C=1/(2*Math.PI*v.R*v.fc);return{m:'C = '+si(C,'F'),r:[['Chuẩn gần nhất',si(eNear(C,E12),'F')]]}}if(!ok(v.R,v.C))return{err:'Nhập R và C'};const f=1/(2*Math.PI*v.R*v.C);return{m:'fc = '+si(f,'Hz'),r:[['τ = RC',si(v.R*v.C,'s')],['Độ dốc','−20 dB/decade (bậc 1)'],['Thông thấp','R nối tiếp, C xuống GND'],['Thông cao','C nối tiếp, R xuống GND']]}}
+  if(ok(v.L,v.fc)&&v.fc>0){const C=1/((2*Math.PI*v.fc)**2*v.L);return{m:'C = '+si(C,'F')}}if(!ok(v.L,v.C))return{err:'Nhập L và C'};const f=1/(2*Math.PI*Math.sqrt(v.L*v.C));return{m:'fc = '+si(f,'Hz'),r:[['Trở kháng đặc tính',si(Math.sqrt(v.L/v.C),'Ω')],['Độ dốc','−40 dB/decade (bậc 2)']]}}},
+{id:'trace',c:'tk',ic:'PCB',t:'Độ rộng đường mạch in (IPC-2221)',d:'Đường mạch đủ to cho dòng điện.',f:[{k:'I',l:'Dòng điện',u:'A',v:'2'},{k:'dT',l:'Độ tăng nhiệt cho phép',u:'°C',v:'10'},{k:'oz',l:'Độ dày đồng',o:[['1','1 oz (35 µm) — phổ biến'],['2','2 oz (70 µm)'],['0.5','0,5 oz (18 µm)']],v:'1'},{k:'ly',l:'Lớp',o:[['0.048','Lớp ngoài (trên/dưới)'],['0.024','Lớp trong']],v:'0.048'},{k:'L',l:'Chiều dài đường mạch (tuỳ chọn)',u:'mm',v:'50'}],
+ run:v=>{if(!ok(v.I,v.dT)||v.I<=0)return{err:'Nhập dòng và độ tăng nhiệt'};const A=(v.I/(+v.ly*v.dT**0.44))**(1/0.725),th=1.378*(+v.oz),wm=A/th,wmm=wm*0.0254,r=[['Theo mil',fx(wm,1)+' mil'],['Diện tích tiết diện',fx(A,1)+' mil²']];
+  if(ok(v.L)){const R=1.72e-8*v.L/1000/(wmm/1000*th*0.0254/1000);r.push(['Điện trở đường mạch',si(R,'Ω')]);r.push(['Sụt áp',si(R*v.I,'V')]);r.push(['Công suất hao',si(R*v.I*v.I,'W')])}
+  return{m:fx(wmm,2)+' mm',r,n:'Mạch tín hiệu thường 0,25 mm (10 mil). Nên làm rộng hơn kết quả 20–50% và thêm vùng đồng (pour) cho đường nguồn.'}}}
+);
+
+// ===================== KHO CỦA TÔI =====================
+let inv=store.get('lk-inv',[]);
+const saveInv=()=>store.set('lk-inv',inv);
+function invPage(){
+  $('#app').innerHTML=`<section class="tool"><h3>Thêm vào kho</h3><p class="small">Ghi lại linh kiện bạn đang có: số lượng, để ở hộp nào, giá mua. Lưu trên máy này — nhớ sao lưu ở tab Cài đặt.</p>
+<form id="iform" class="f" onsubmit="return false"><label style="grid-column:span 2">Tên / mã linh kiện *<input id="i_n" list="i_dl" placeholder="vd: NE555, điện trở 10k" autocomplete="off"></label><datalist id="i_dl">${all().map(c=>`<option value="${esc(c.n)}">`).join('')}</datalist>
+<label>Số lượng<input id="i_q" class="mono" inputmode="numeric" value="10"></label><label>Vị trí (hộp, ngăn)<input id="i_l" placeholder="vd: Hộp A3"></label>
+<label>Đơn giá (đ)<input id="i_p" class="mono" inputmode="numeric" placeholder="vd 2000"></label><label>Báo khi còn ≤<input id="i_m" class="mono" inputmode="numeric" value="2"></label>
+<div style="display:flex;align-items:end"><button class="btn" id="i_add" type="button">+ Thêm</button></div></form><p class="small" id="i_msg"></p></section>
+<section class="tool" style="margin-top:18px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between"><h3 style="margin:0">Kho linh kiện</h3><input id="i_q2" class="tq" style="max-width:280px;margin:0" type="search" placeholder="Tìm trong kho…"></div><div id="ilist" style="margin-top:10px"></div></section>
+<p class="small" style="margin-top:14px">Linh kiện chưa có sơ đồ chân trong sổ tay? <a href="#them">Thêm linh kiện mới vào sổ tay</a>.</p>`;
+  invList();
+}
+function invList(){const q=norm($('#i_q2')?.value||'');const L=inv.filter(x=>!q||norm(x.n+' '+x.l).includes(q));
+  const tot=inv.reduce((a,x)=>a+(x.q||0)*(x.p||0),0),low=inv.filter(x=>x.q<=x.m).length;
+  $('#ilist').innerHTML=!inv.length?'<div class="empty">Kho trống. Thêm linh kiện đầu tiên ở trên.</div>':`<p class="small">${inv.length} mã · ${inv.reduce((a,x)=>a+(x.q||0),0)} cái${tot?` · tổng giá trị ${tot.toLocaleString('vi-VN')} đ`:''}${low?` · <b style="color:var(--cu2)">${low} mã sắp hết</b>`:''}</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Linh kiện</th><th>Vị trí</th><th style="text-align:right">Số lượng</th><th style="text-align:right">Đơn giá</th><th></th></tr></thead><tbody>${L.map(x=>{const c=all().find(y=>norm(y.n)===norm(x.n));return`<tr${x.q<=x.m?' style="background:color-mix(in srgb,var(--cu) 12%,transparent)"':''}><td><b>${esc(x.n)}</b>${x.q<=x.m?' <small style="color:var(--cu2)">sắp hết</small>':''}${c?` <a href="#tra-cuu" data-goto="${c.id}" class="small">sơ đồ chân</a>`:''}</td><td>${esc(x.l||'—')}</td>
+<td style="text-align:right;white-space:nowrap"><button class="mini" data-iq="${x.id}" data-d="-1" aria-label="Giảm">−</button> <b class="mono">${x.q}</b> <button class="mini" data-iq="${x.id}" data-d="1" aria-label="Tăng">+</button></td><td style="text-align:right;white-space:nowrap">${x.p?x.p.toLocaleString('vi-VN')+' đ':'—'}</td><td><button class="mini" data-idel="${x.id}">Xoá</button></td></tr>`}).join('')}</tbody></table></div>`;
+}
+function invAdd(){const n=$('#i_n').value.trim();if(!n){$('#i_msg').textContent='Nhập tên linh kiện.';return}const q=Math.max(0,parseInt($('#i_q').value)||0),p=parseInt(String($('#i_p').value).replace(/\D/g,''))||0,m=Math.max(0,parseInt($('#i_m').value)||0),l=$('#i_l').value.trim();
+  const ex=inv.find(x=>norm(x.n)===norm(n)&&norm(x.l)===norm(l));if(ex){ex.q+=q;if(p)ex.p=p;ex.m=m;$('#i_msg').textContent='Đã cộng thêm '+q+' vào "'+n+'".'}else{inv.unshift({id:'i'+Date.now(),n,q,l,p,m});$('#i_msg').textContent='Đã thêm "'+n+'".'}
+  saveInv();$('#i_n').value='';invList()}
+
+// ===================== ÔN THI =====================
+const QK=[
+['Định luật Ohm được viết là?','U = I · R',['U = I / R','I = U · R','P = U / R'],'Điện áp bằng dòng điện nhân điện trở.'],
+['Tụ gốm ghi "104" có giá trị?','100 nF',['10 nF','1 µF','104 pF'],'10 × 10⁴ pF = 100 000 pF = 100 nF.'],
+['Vạch trên thân diode chỉ chân nào?','Cathode (K)',['Anode (A)','Chân dương','Không có ý nghĩa'],'Dòng đi từ Anode sang Cathode (phía có vạch).'],
+['Chân dài của LED là?','Anode (+)',['Cathode (−)','Chân nối GND','Tuỳ màu LED'],'Chân dài là Anode; phía mép vát phẳng là Cathode.'],
+['Trên tụ hoá, vạch có dấu "−" chỉ?','Cực âm',['Cực dương','Điện áp tối đa','Chân giữa'],'Chân dài là +, vạch trắng có dấu − là cực âm.'],
+['Trên tụ tantalum, vạch đánh dấu chỉ?','Cực dương (+)',['Cực âm (−)','Sai số','Hãng sản xuất'],'Ngược với tụ hoá — dễ nhầm!'],
+['Sụt áp thuận của diode silic khoảng?','0,6–0,7 V',['0,2 V','1,5 V','3 V'],'Schottky thấp hơn: 0,15–0,45 V.'],
+['Thứ tự chân 7805 (nhìn mặt chữ, chân xuống)?','IN – GND – OUT',['OUT – GND – IN','GND – IN – OUT','IN – OUT – GND'],'78L05 (TO-92) lại là OUT – GND – IN.'],
+['Hệ số khuếch đại op-amp không đảo?','G = 1 + Rf/Rin',['G = −Rf/Rin','G = Rin/Rf','G = Rf · Rin'],'Mạch đảo mới là −Rf/Rin.'],
+['Tần số NE555 chế độ astable?','f = 1,44 / ((R1 + 2R2)·C)',['f = 1,1 · R · C','f = 1 / (2πRC)','f = R1·R2/C'],'1,1·R·C là thời gian của chế độ đơn ổn.'],
+['Vì sao mắc diode song song cuộn relay?','Dập xung điện áp ngược khi ngắt',['Tăng dòng cho relay','Chống nhiễu radio','Để LED báo'],'Cuộn dây sinh xung cao áp khi ngắt, có thể phá transistor.'],
+['Hai điện trở 10 kΩ mắc song song bằng?','5 kΩ',['20 kΩ','10 kΩ','2,5 kΩ'],'Song song hai điện trở bằng nhau thì bằng một nửa.'],
+['Pin Li-ion 1 cell sạc đầy ở điện áp?','4,2 V',['3,7 V','5,0 V','3,0 V'],'3,7 V là điện áp danh định, 3,0 V là cạn.'],
+['Mức logic của ESP32 và STM32 là?','3,3 V',['5 V','12 V','1,8 V'],'Nhiều chân STM32 chịu 5 V (FT) nhưng ESP32 thì không.'],
+['Hai dây của I²C là?','SDA và SCL',['TX và RX','MOSI và MISO','D+ và D−'],'TX/RX là UART; MOSI/MISO là SPI.'],
+['Tín hiệu 4–20 mA, đọc được 12 mA ứng với?','50% dải đo',['60% dải đo','12% dải đo','Báo lỗi đứt dây'],'(12 − 4) / (20 − 4) = 50%.'],
+['Công suất 3 pha tính theo?','P = √3 · U · I · cosφ',['P = 3 · U · I','P = U · I','P = U · I / √3'],'U là điện áp dây (380/400 V).'],
+['Thang diode: que đỏ ở chân B, đo sang C và E đều ~0,6 V. Transistor là?','NPN',['PNP','MOSFET','Bị chập'],'Que đen ở B mới là PNP.'],
+['Hằng số thời gian của R = 10 kΩ, C = 100 µF?','1 giây',['0,1 giây','10 giây','1 ms'],'τ = R·C = 10 000 × 0,0001 = 1 s.'],
+['Chân RESET của 8051 (AT89S52) tích cực ở mức?','Cao',['Thấp','Cạnh xuống','Không có chân reset'],'Khác AVR (reset mức thấp).'],
+['LED trên board Blue Pill nối chân?','PC13',['PA5','PB12','D13'],'PA5 là LED của Nucleo; D13 là Arduino.'],
+['MOSFET "logic-level" nghĩa là?','Mở hoàn toàn với VGS 4,5–5 V',['Chỉ dùng cho mạch số','Có sẵn cổng logic','Chịu điện áp thấp'],'IRFZ44N cần ~10 V; IRLZ44N mở tốt ở 5 V.'],
+['Muốn lấy 5 V từ cổng USB-C cần?','Điện trở 5,1 kΩ ở CC1 và CC2 xuống GND',['Nối thẳng VBUS','Điện trở 10 kΩ lên VBUS','Chip USB-PD bắt buộc'],'Thiếu điện trở CC, sạc USB-C đời mới không cấp điện.'],
+['Arduino Uno: chân có ngắt ngoài là?','D2 và D3',['D0 và D1','A4 và A5','D10 đến D13'],'Mega có thêm D18–D21.'],
+['Điện trở kéo lên cho đường I²C thường dùng?','4,7 kΩ',['100 Ω','1 MΩ','Không cần'],'Thường 2,2–10 kΩ tuỳ tốc độ và chiều dài dây.']
+];
+const COLN=['Đen','Nâu','Đỏ','Cam','Vàng','Lục','Lam','Tím','Xám','Trắng'];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function genQ(topic){const out=[];
+  if(topic==='all'||topic==='kt')QK.forEach(q=>out.push({q:q[0],a:q[1],w:q[2],e:q[3],t:'kt'}));
+  if(topic==='all'||topic==='pin'){
+    D.filter(c=>c.pkg==='DIP'&&c.pins.length<=16&&c.cat!=='mod').forEach(c=>{const k=Math.floor(Math.random()*c.pins.length),a=c.pins[k],w=shuf([...new Set(c.pins.filter(p=>p!==a))]).slice(0,3);if(w.length===3)out.push({q:`Chân số ${k+1} của ${c.n} là?`,a,w,e:`${c.n}: ${c.pins.map((p,i)=>(i+1)+' '+p).join(', ')}.`,t:'pin'})});
+    D.filter(c=>['TO92','TO220','TO126'].includes(c.pkg)&&c.pins.length===3&&new Set(c.pins).size===3&&['bjt','fet','reg','thy'].includes(c.cat)).forEach(c=>{const a=c.pins.join(' – '),perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].map(p=>p.map(i=>c.pins[i]).join(' – ')).filter(x=>x!==a);out.push({q:`Thứ tự chân ${c.n} (nhìn mặt có chữ, chân 1 → 3)?`,a,w:shuf(perms).slice(0,3),e:`${c.n}: ${a}. ${c.d}`,t:'pin'})})}
+  if(topic==='all'||topic==='ma'){for(let n=0;n<14;n++){const d1=1+Math.floor(Math.random()*9),d2=Math.floor(Math.random()*10),m=Math.floor(Math.random()*5),v=(d1*10+d2)*10**m,a=si(v,'Ω');
+     const w=shuf([si(v*10,'Ω'),si(v/10,'Ω'),si((d2*10+d1||11)*10**m,'Ω'),si(v*100,'Ω')].filter(x=>x!==a)).slice(0,3);out.push({q:`Điện trở 4 vòng ${COLN[d1]} – ${COLN[d2]} – ${COLN[m]} – Nhũ vàng có giá trị?`,a:a+' ±5%',w:w.map(x=>x+' ±5%'),e:`${d1}${d2} × 10^${m} = ${a}.`,t:'ma'})}
+   [['103','10 nF'],['222','2,2 nF'],['473','47 nF'],['105','1 µF'],['221','220 pF'],['334','330 nF']].forEach(([c,a])=>{const w=shuf(['10 nF','2,2 nF','47 nF','1 µF','220 pF','330 nF','100 nF','4,7 µF'].filter(x=>x!==a)).slice(0,3);out.push({q:`Tụ ghi mã "${c}" có giá trị?`,a,w,e:`Hai số đầu × 10^số cuối (pF).`,t:'ma'})});
+   [['472','4,7 kΩ'],['101','100 Ω'],['4R7','4,7 Ω'],['1002','10 kΩ'],['01C','10 kΩ']].forEach(([c,a])=>{const w=shuf(['4,7 kΩ','100 Ω','4,7 Ω','10 kΩ','1 kΩ','47 kΩ','1 MΩ'].filter(x=>x!==a)).slice(0,3);out.push({q:`Điện trở SMD ghi "${c}" có giá trị?`,a,w,e:c==='01C'?'Mã EIA-96: 01 = 100, C = ×100.':c.includes('R')?'R là dấu thập phân.':'Các số đầu × 10^số cuối.',t:'ma'})})}
+  return shuf(out)}
+let qz=null;
+function quizPage(){const best=store.get('lk-qbest',0);
+  $('#app').innerHTML=`<section class="tool"><h3>Ôn thi linh kiện</h3><p class="small">Câu hỏi tạo tự động từ dữ liệu sổ tay (sơ đồ chân, mã màu, mã số) và các câu kiến thức cơ bản. Điểm cao nhất: <b>${best}/10</b>.</p>
+<div class="f"><label>Chủ đề<select id="qz_t"><option value="all">Tất cả</option><option value="pin">Sơ đồ chân</option><option value="ma">Mã màu & mã số</option><option value="kt">Kiến thức & công thức</option></select></label>
+<div style="display:flex;gap:8px;align-items:end;flex-wrap:wrap"><button class="btn" data-qstart="quiz" type="button">Làm 10 câu trắc nghiệm</button><button class="btn alt" data-qstart="card" type="button">Thẻ ghi nhớ</button></div></div></section><div id="qzb" style="margin-top:18px"></div>`;
+  if(qz)qzRender();
+}
+function qzStart(mode){const list=genQ($('#qz_t').value);qz={mode,list:mode==='quiz'?list.slice(0,10):list,i:0,score:0,ans:null,flip:false};qzRender()}
+function qzRender(){const b=$('#qzb');if(!b||!qz)return;const q=qz.list[qz.i];
+  if(!q){const best=Math.max(store.get('lk-qbest',0),qz.score);store.set('lk-qbest',best);b.innerHTML=`<section class="tool"><div class="out">${qz.score}/${qz.list.length} câu đúng<small>${qz.score>=9?'Xuất sắc!':qz.score>=7?'Tốt lắm, ôn thêm một chút là chắc.':'Ôn lại phần giải thích rồi thử lần nữa nhé.'}</small></div><p><button class="btn" data-qstart="quiz" type="button">Làm lượt mới</button></p></section>`;qz=null;return}
+  if(qz.mode==='card'){b.innerHTML=`<section class="tool"><p class="small">Thẻ ${qz.i+1}/${qz.list.length} · bấm vào thẻ để lật</p><button class="card ${qz.flip?'flip':''}" data-qflip="1" type="button"><span>${qz.flip?`<b style="font-size:22px">${esc(q.a)}</b><small>${esc(q.e)}</small>`:esc(q.q)}</span></button>
+<div style="display:flex;gap:8px;margin-top:12px"><button class="btn alt" data-qnav="-1" type="button">← Trước</button><button class="btn" data-qnav="1" type="button">Tiếp →</button></div></section>`;return}
+  if(!q.opts)q.opts=shuf([q.a,...q.w]);
+  b.innerHTML=`<section class="tool"><p class="small">Câu ${qz.i+1}/${qz.list.length} · Đúng ${qz.score}</p><h3 style="font-size:20px;line-height:1.35">${esc(q.q)}</h3><div class="qopts">${q.opts.map((o,k)=>{const st=qz.ans==null?'':o===q.a?'ok':k===qz.ans?'no':'';return`<button class="qo ${st}" data-qans="${k}" ${qz.ans!=null?'disabled':''} type="button">${esc(o)}</button>`}).join('')}</div>
+${qz.ans!=null?`<div class="note"><p><b>${q.opts[qz.ans]===q.a?'Chính xác!':'Chưa đúng.'}</b> ${esc(q.e)}</p></div><button class="btn" data-qnav="1" type="button">${qz.i+1<qz.list.length?'Câu tiếp →':'Xem kết quả'}</button>`:''}</section>`;
+}
+
+// ===================== CÀI ĐẶT =====================
+const applyTheme=()=>{const t=store.get('lk-theme','');if(t)document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme};
+function setPage(){const t=store.get('lk-theme','');
+  $('#app').innerHTML=`<section class="tool"><h3>Giao diện</h3><div class="seg">${[['','Theo máy'],['light','Sáng'],['dark','Tối']].map(([k,v])=>`<button data-theme-set="${k}" class="${k===t?'on':''}" type="button">${v}</button>`).join('')}</div></section>
+<section class="tool" style="margin-top:18px"><h3>Sao lưu dữ liệu</h3><p class="small">Gồm ghi chú, linh kiện đánh dấu, linh kiện tự thêm, kho, lịch sử, số liệu công cụ. Bấm “Tạo mã sao lưu”, sao chép đoạn mã và lưu vào Ghi chú/Zalo/email. Khi đổi máy hoặc lỡ xoá app, dán lại để khôi phục.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-bk="make" type="button">Tạo mã sao lưu</button><button class="btn alt" data-bk="copy" type="button">Sao chép</button></div>
+<textarea id="bk" class="my mono" style="margin-top:10px;font-size:13px" placeholder="Mã sao lưu sẽ hiện ở đây. Hoặc dán mã sao lưu cũ vào đây rồi bấm Khôi phục."></textarea>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn alt" data-bk="restore" type="button">Khôi phục từ mã đã dán</button></div><p class="small" id="bkmsg"></p></section>
+<section class="tool" style="margin-top:18px"><h3>Dữ liệu</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn alt" data-clr="hist" type="button">Xoá lịch sử xem</button><button class="btn alt" data-clr="cmp" type="button">Xoá danh sách so sánh</button></div><p class="small" id="clrmsg"></p></section>
+<section class="tool" style="margin-top:18px"><h3>Thông tin</h3><p>Sổ tay linh kiện · <b>Phiên bản 8</b> · ${all().length} linh kiện · ${TOOLS.length} công cụ tính · ${MEAS.length} hướng dẫn đo · ${CIR.length} mạch mẫu · ${SYM.length} ký hiệu.</p><p class="small">Dữ liệu tổng hợp từ datasheet để tham khảo học tập. Mạch điện 220 V và công trình thật cần người có chuyên môn kiểm tra.</p></section>`;
+}
+function backup(act){const ta=$('#bk'),msg=$('#bkmsg');
+  if(act==='make'){const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('lk-'))o[k]=localStorage.getItem(k)}}catch(e){}ta.value='LK1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))));msg.textContent='Đã tạo mã ('+Object.keys(o).length+' mục). Bấm Sao chép rồi lưu lại ở nơi an toàn.'}
+  else if(act==='copy'){if(!ta.value){msg.textContent='Bấm “Tạo mã sao lưu” trước.';return}ta.select();(navigator.clipboard?navigator.clipboard.writeText(ta.value):Promise.reject()).then(()=>msg.textContent='Đã sao chép.',()=>msg.textContent='Không sao chép tự động được — mã đã được bôi đen, hãy nhấn giữ và chọn Sao chép.')}
+  else if(act==='restore'){let o;try{const s=ta.value.trim();o=JSON.parse(decodeURIComponent(escape(atob(s.replace(/^LK1:/,'')))))}catch(e){msg.textContent='Mã không hợp lệ. Kiểm tra lại đã dán đủ đoạn mã chưa.';return}
+    const ks=Object.keys(o).filter(k=>k.startsWith('lk-'));if(!ks.length){msg.textContent='Mã không chứa dữ liệu của sổ tay.';return}
+    try{ks.forEach(k=>localStorage.setItem(k,o[k]))}catch(e){msg.textContent='Không ghi được dữ liệu trên trình duyệt này.';return}
+    fav=new Set(store.get('lk-fav',[]));mine=store.get('lk-mine',[]);inv=store.get('lk-inv',[]);cmp=store.get('lk-cmp',[]);hist=store.get('lk-hist',[]);applyTheme();msg.textContent='Đã khôi phục '+ks.length+' mục dữ liệu.'}}
+
 // ===================== THÊM LINH KIỆN =====================
 function addForm(){
   $('#app').innerHTML=`<section class="tool" style="max-width:760px"><h3>Thêm linh kiện của riêng bạn</h3><p class="small">Linh kiện bạn thêm được lưu trên trình duyệt này (không đồng bộ sang máy khác). Sau khi lưu sẽ xuất hiện trong mục “Của tôi” và có thể tìm kiếm.</p>
@@ -719,9 +1055,27 @@ function addForm(){
 }
 
 // ===================== ĐIỀU HƯỚNG & SỰ KIỆN =====================
-function route(){const h=location.hash.slice(1)||'tra-cuu';['t1','t2','t3'].forEach((t,i)=>$('#'+t).classList.toggle('on',['tra-cuu','cong-cu','them'][i]===h));
-  if(h==='cong-cu')tools();else if(h==='them')addForm();else lookup()}
-document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+function route(){let hh=location.hash.slice(1)||'tra-cuu';const P={'tra-cuu':lookup,'loc':findPage,'cong-cu':tools,'do-kiem':measPage,'mach-mau':cirPage,'ky-hieu':symPage,'kho':invPage,'on-thi':quizPage,'cai-dat':setPage,'them':addForm};if(!P[hh])hh='tra-cuu';
+  document.querySelectorAll('#tabs a').forEach(x=>x.classList.toggle('on',x.dataset.tab===hh||(hh==='them'&&x.dataset.tab==='kho')));const on=document.querySelector('#tabs a.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});P[hh]()}
+function goto(id){sel=id;store.set('lk-sel',id);cat='all';const q=$('#q');if(q)q.value='';if(location.hash==='#tra-cuu'||!location.hash)route();else location.hash='tra-cuu';setTimeout(()=>{if(innerWidth<860)$('#det')?.scrollIntoView()},50)}
+document.addEventListener('click',e=>{const ag=e.target.closest('a[data-goto]');if(ag){e.preventDefault();goto(ag.dataset.goto);return}
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.goto){goto(t.dataset.goto);return}
+  if(t.dataset.measGo){msel=t.dataset.measGo;location.hash='do-kiem';return}
+  if(t.dataset.meas){msel=t.dataset.meas;measPage();if(innerWidth<860)$('#mdet').scrollIntoView();return}
+  if(t.dataset.cir){csel=t.dataset.cir;cirPage();if(innerWidth<860)document.querySelectorAll('.det')[0]?.scrollIntoView();return}
+  if(t.dataset.cmp){toggleCmp(t.dataset.cmp);if($('#fres')){findRun();cmpRender()}else t.textContent=cmp.includes(t.dataset.cmp)?'✓ So sánh':'+ So sánh';return}
+  if(t.dataset.uncmp){toggleCmp(t.dataset.uncmp);findRun();cmpRender();return}
+  if(t.id==='i_add'){invAdd();return}
+  if(t.dataset.iq){const x=inv.find(y=>y.id===t.dataset.iq);if(x){x.q=Math.max(0,x.q+ +t.dataset.d);saveInv();invList()}return}
+  if(t.dataset.idel){if(t.dataset.ok){inv=inv.filter(y=>y.id!==t.dataset.idel);saveInv();invList()}else{t.dataset.ok=1;t.textContent='Xoá?';t.style.background='#c4473c';t.style.color='#fff'}return}
+  if(t.dataset.qstart){qzStart(t.dataset.qstart);return}
+  if(t.dataset.qans!=null&&qz&&qz.ans==null){qz.ans=+t.dataset.qans;const q=qz.list[qz.i];if(q.opts[qz.ans]===q.a)qz.score++;qzRender();return}
+  if(t.dataset.qnav&&qz){qz.i=Math.max(0,qz.i+ +t.dataset.qnav);qz.ans=null;qz.flip=false;if(qz.mode==='card'&&qz.i>=qz.list.length)qz.i=0;qzRender();return}
+  if(t.dataset.qflip&&qz){qz.flip=!qz.flip;qzRender();return}
+  if(t.dataset.themeSet!=null){store.set('lk-theme',t.dataset.themeSet);applyTheme();setPage();return}
+  if(t.dataset.bk){backup(t.dataset.bk);return}
+  if(t.dataset.clr){if(t.dataset.clr==='hist'){hist=[];store.set('lk-hist',[])}else{cmp=[];store.set('lk-cmp',[])}$('#clrmsg').textContent='Đã xoá.';return}
   if(t.dataset.cat){cat=t.dataset.cat;lookup()}
   else if(t.dataset.id){sel=t.dataset.id;store.set('lk-sel',sel);document.querySelectorAll('#list button').forEach(b=>b.classList.toggle('on',b.dataset.id===sel));$('#det').innerHTML=detail(all().find(x=>x.id===sel));if(innerWidth<860)$('#det').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
   else if(t.dataset.fav){const id=t.dataset.fav;fav.has(id)?fav.delete(id):fav.add(id);store.set('lk-fav',[...fav]);lookup()}
@@ -736,10 +1090,12 @@ document.addEventListener('input',e=>{const id=e.target.id;
   else if(id==='nb'){nb=+e.target.value;renderBands()}
   else if(id==='rv'){const raw=e.target.value;let v=parse(raw);if(tsel==='mauL'&&/[a-zA-Zµμ]/.test(raw))v*=1e6;const sig=nb===4?2:3,r=toBands(v,sig);if(r){bands[nb]=[...r.ds,r.m,...bands[nb].slice(sig+1)];renderBands();if(!r.exact)$('#rout').insertAdjacentHTML('beforeend','<small>Không biểu diễn chính xác được, đã làm tròn.</small>')}}
   else if(id==='tq')toolList();
+  else if(e.target.closest('#fform'))findRun();
+  else if(id==='i_q2')invList();
   else if(e.target.closest('#tform'))runTool();
 });
 addEventListener('hashchange',route);
-route();
+applyTheme();route();
 }
 </script>
 <script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{}))</script>
